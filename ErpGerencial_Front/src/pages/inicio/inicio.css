@@ -33,7 +33,7 @@
 
 /* Logo discreto no canto superior esquerdo */
 .inicio-logo {
-  width: clamp(225px, min(25.5vw, 45vh), 390px);
+  width: clamp(280px, min(33vw, 55vh), 500px);
   height: auto;
 }
 

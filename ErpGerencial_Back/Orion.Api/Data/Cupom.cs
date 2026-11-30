@@ -66,7 +66,7 @@ public class Cupom
     public string? MotivoCancelamento { get; set; }
 
     // ----- Nota emitida no site do governo (Emissor Nacional), anotada aqui depois -----
-    /// <summary>"cupom" = cupom fiscal (consumidor) ou "nota" = nota fiscal (empresa). null: sem nota anotada.</summary>
+    /// <summary>"cupom" = cupom (consumidor) ou "nota" = nota fiscal (empresa). null: sem nota anotada.</summary>
     public string? NotaTipo { get; set; }
     /// <summary>Número da nota no Emissor Nacional.</summary>
     public string? NotaNumero { get; set; }

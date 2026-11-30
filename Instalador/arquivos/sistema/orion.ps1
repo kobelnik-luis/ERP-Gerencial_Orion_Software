@@ -1,6 +1,11 @@
 ﻿<#
   Órion — programa da loja (pasta baixada e descompactada).
   Uso (pelos atalhos .bat da pasta): orion.ps1 iniciar | parar | restaurar | senha
+  (enviar: usado pelo Agendador de Tarefas do Windows, ver EnviarProgramadas)
+
+  Mensagens programadas com o Órion fechado: ao fechar (botão Sair ou "Parar Orion"), o Órion marca no Agendador de
+  Tarefas do Windows o horário da próxima mensagem. Nessa hora ele liga sozinho e escondido (sem abrir o navegador),
+  envia o que venceu, fecha tudo de novo e marca a seguinte. O computador precisa estar ligado.
 
   Estrutura:
     sistema\app        o Órion (site + API), sem precisar instalar .NET
@@ -9,7 +14,7 @@
     dados\             criada na primeira vez: banco de dados, registros (logs) e config.json com as chaves
   As cópias de segurança vão para uma pasta do Google Drive ou OneDrive (detectada na primeira vez).
 #>
-param([Parameter(Mandatory = $true)][ValidateSet('iniciar', 'parar', 'restaurar', 'senha')][string]$acao)
+param([Parameter(Mandatory = $true)][ValidateSet('iniciar', 'parar', 'restaurar', 'senha', 'enviar')][string]$acao)
 
 $ErrorActionPreference = 'Stop'
 $sistema = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -22,6 +27,9 @@ $pastaBanco = Join-Path $dados 'banco'
 $node = Join-Path $sistema 'whatsapp\node.exe'
 $evolution = Join-Path $sistema 'whatsapp\evolution'
 $api = Join-Path $sistema 'app\Orion.Api.exe'
+# Existe enquanto o Órion está ligado só para enviar as mensagens programadas (some se a pessoa abrir o Órion)
+$marcaEnvio = Join-Path $dados 'envio-silencioso.txt'
+$tarefaEnvio = 'Orion - mensagens programadas'
 
 function Escrever([string]$texto, [string]$cor = 'Gray') { Write-Host $texto -ForegroundColor $cor }
 
@@ -298,14 +306,19 @@ function CriarAtalho {
   }
 }
 
-function Iniciar {
+# $navegador = $false: liga escondido, só para enviar as mensagens programadas (Agendador de Tarefas)
+function Iniciar([bool]$navegador = $true) {
   PrimeiraVez
-  CriarAtalho
+  if ($navegador) {
+    CriarAtalho
+    # A pessoa abriu o Órion: se ele estava ligado só para enviar mensagens, agora fica aberto
+    Remove-Item $marcaEnvio -ErrorAction SilentlyContinue
+  }
   $config = LerConfig
   LigarBanco $config
   if (ApiNoAr $config) {
     Escrever 'O Órion já está aberto.' 'Green'
-    AbrirNavegador "http://localhost:$($config.portaApi)"
+    if ($navegador) { AbrirNavegador "http://localhost:$($config.portaApi)" }
     return
   }
   PrepararWhatsapp $config
@@ -333,7 +346,7 @@ function Iniciar {
           ($_.InterfaceDescription + ' ' + $_.InterfaceAlias) -notmatch 'VPN|Virtual|Radmin|Hamachi|VMware|Hyper-V|TAP|Tunnel|ZeroTier|Tailscale' } |
         Select-Object -First 1).IPv4Address.IPAddress
       if ($ip) { Escrever "Outros computadores e celulares do mesmo Wi-Fi: http://${ip}:$($config.portaApi)" }
-      AbrirNavegador "http://localhost:$($config.portaApi)"
+      if ($navegador) { AbrirNavegador "http://localhost:$($config.portaApi)" }
       return
     }
     if ($p.HasExited) { throw "O Órion fechou ao abrir. Veja $logs\orion-erros.log" }
@@ -345,6 +358,8 @@ function Iniciar {
 function Parar {
   if (-not (Test-Path $arquivoConfig)) { Escrever 'O Órion ainda não foi aberto nenhuma vez.'; return }
   $config = LerConfig
+  # Horário da próxima mensagem programada (lido antes de o banco desligar)
+  $proxima = if (BancoLigado) { ProximaMensagem $config } else { $null }
   $orion = Processo 'orion.pid'
   if ($orion) {
     Escrever 'Fechando o Órion (fazendo a última cópia de segurança)...'
@@ -359,6 +374,82 @@ function Parar {
     & (Join-Path $pgBin 'pg_ctl.exe') stop -D $pastaBanco -m fast -w | Out-Null
   }
   Escrever 'O Órion foi fechado. Seus dados estão salvos.' 'Green'
+  AgendarEnvio $proxima
+}
+
+# Próxima mensagem programada (data e hora do computador) ou $null se não houver nenhuma
+function ProximaMensagem($config) {
+  $texto = ((Psql $config 'orion' 'SELECT coalesce(extract(epoch FROM min(envio_em))::bigint, 0) FROM clientes WHERE envio_em IS NOT NULL') -join '').Trim()
+  $segundos = 0L
+  if (-not [long]::TryParse($texto, [ref]$segundos) -or $segundos -le 0) { return $null }
+  return [DateTimeOffset]::FromUnixTimeSeconds($segundos).LocalDateTime
+}
+
+# Marca no Agendador de Tarefas do Windows a hora de ligar o Órion escondido e enviar as mensagens programadas.
+# Sem mensagem programada: tira a marcação. Mensagem que ficou para trás (WhatsApp desconectado): tenta de novo em 1 hora.
+function AgendarEnvio($quando) {
+  if ($env:ORION_SEM_AGENDAR) { return }
+  try {
+    Unregister-ScheduledTask -TaskName $tarefaEnvio -Confirm:$false -ErrorAction SilentlyContinue
+    if (-not $quando) { return }
+    if ($quando -lt (Get-Date).AddMinutes(1)) { $quando = (Get-Date).AddHours(1) }
+    $acao = New-ScheduledTaskAction -Execute 'powershell.exe' `
+      -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" enviar" -WorkingDirectory $sistema
+    $gatilho = New-ScheduledTaskTrigger -Once -At $quando
+    # Computador desligado ou dormindo na hora: envia assim que ele voltar
+    $ajustes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+      -ExecutionTimeLimit (New-TimeSpan -Hours 1) -MultipleInstances IgnoreNew
+    Register-ScheduledTask -TaskName $tarefaEnvio -Action $acao -Trigger $gatilho -Settings $ajustes -Force `
+      -Description 'Liga o Órion escondido para enviar as mensagens programadas do WhatsApp e fecha de novo.' | Out-Null
+    Escrever "As mensagens programadas continuam saindo com o Órion fechado. Próxima: $($quando.ToString('dd/MM/yyyy HH:mm'))." 'Green'
+  } catch {
+    Escrever "Não consegui marcar o envio automático no Windows ($($_.Exception.Message)). Abra o Órion para as mensagens saírem." 'Yellow'
+  }
+}
+
+# O WhatsApp (Evolution) está ligado e com algum número conectado?
+function WhatsappConectado($config) {
+  try {
+    $instancias = Invoke-RestMethod -TimeoutSec 5 -Headers @{ apikey = $config.chaveWhatsapp } "http://localhost:$($config.portaWhatsapp)/instance/fetchInstances"
+    return [bool](@($instancias) | Where-Object { $_.connectionStatus -eq 'open' })
+  } catch { return $false }
+}
+
+# Chamado pelo Agendador de Tarefas na hora da mensagem: liga tudo escondido, espera as mensagens vencidas saírem,
+# fecha e marca a próxima. Se a pessoa abrir o Órion nesse meio tempo, ele fica aberto.
+function EnviarProgramadas {
+  if (-not (Test-Path $arquivoConfig)) { return }
+  $config = LerConfig
+  if (ApiNoAr $config) { return } # Órion aberto: ele mesmo envia
+  Set-Content -Path $marcaEnvio -Value (Get-Date -Format o)
+  try {
+    Iniciar $false
+  } catch {
+    # Não ligou agora (ex.: porta ocupada): tenta de novo daqui a 1 hora, para as mensagens não pararem
+    Remove-Item $marcaEnvio -ErrorAction SilentlyContinue
+    AgendarEnvio (Get-Date)
+    throw
+  }
+
+  # O WhatsApp leva alguns segundos para reconectar ao celular
+  $conectou = $false
+  for ($i = 0; $i -lt 36 -and -not $conectou; $i++) { Start-Sleep -Seconds 5; $conectou = WhatsappConectado $config }
+
+  if ($conectou) {
+    # O Órion confere a cada minuto: espera não sobrar mensagem vencida (no máximo 15 minutos)
+    for ($i = 0; $i -lt 90; $i++) {
+      Start-Sleep -Seconds 10
+      $vencidas = ((Psql $config 'orion' 'SELECT count(*) FROM clientes WHERE envio_em <= now()') -join '').Trim()
+      if ($vencidas -eq '0') { break }
+      if (-not (Test-Path $marcaEnvio)) { return }
+    }
+    Start-Sleep -Seconds 5
+  }
+
+  # A pessoa abriu o Órion enquanto isso: deixa aberto (ele mesmo continua enviando)
+  if (-not (Test-Path $marcaEnvio)) { return }
+  Remove-Item $marcaEnvio -ErrorAction SilentlyContinue
+  Parar
 }
 
 function Restaurar {
@@ -429,6 +520,7 @@ try {
     'parar' { Parar }
     'restaurar' { Restaurar }
     'senha' { TrocarSenha }
+    'enviar' { EnviarProgramadas }
   }
 } catch {
   Escrever "`nNão deu certo: $($_.Exception.Message)" 'Red'

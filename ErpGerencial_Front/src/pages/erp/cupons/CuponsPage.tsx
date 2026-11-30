@@ -106,7 +106,7 @@ export default function CuponsPage() {
         acoes={
           <Link to="/app/cupom-fiscal/novo" className="pagina-botao marinho">
             <IconeMais tamanho={20} />
-            Emitir cupom
+            Emitir recibo
           </Link>
         }
       />
@@ -148,7 +148,7 @@ export default function CuponsPage() {
             <div>
               <p className="lista-vazio-titulo">{buscaAplicada ? 'Nada encontrado' : 'Nenhum cupom ainda'}</p>
               <p className="lista-vazio-texto">
-                {buscaAplicada ? 'Tente outro termo de busca.' : 'Clique em "Emitir cupom" para fazer o primeiro.'}
+                {buscaAplicada ? 'Tente outro termo de busca.' : 'Clique em "Emitir recibo" para fazer o primeiro.'}
               </p>
             </div>
           </div>

@@ -526,91 +526,56 @@ export default function ClienteFormPage() {
               </div>
             </div>
 
-            {/* Aparelho do cliente: item, marca, modelo, valor e uma observação livre; embaixo, um 2º aparelho (opcional) */}
-            <div className="ficha-aparelho c12">
-              <div className="ficha-grade">
-                <CampoFicha {...campo('item')} rotulo="Item" maxLength={120} placeholder="Ex.: Purificador" className="c2" />
-                <CampoFicha {...campo('marca')} rotulo="Marca" maxLength={80} className="c2" />
-                <CampoFicha {...campo('modelo')} rotulo="Modelo" maxLength={80} className="c2" />
-                <CampoFicha
-                  {...campo('valor')}
-                  rotulo="Valor"
-                  inputMode="numeric"
-                  placeholder="R$ 0,00"
-                  icone="/imgs/cifrao.svg"
-                  className="c2"
-                />
-                {/* Uma observação só, da altura das duas linhas (1º e 2º aparelho) */}
-                <CampoFicha
-                  {...campo('observacao')}
-                  rotulo="Observação"
-                  maxLength={2000}
-                  linhas={3}
-                  className="c4 ficha-duas-linhas"
-                />
-
-                <CampoFicha {...campo('item2')} rotulo="Item nº 2 (opcional)" maxLength={120} className="c2" />
-                <CampoFicha {...campo('marca2')} rotulo="Marca nº 2 (opcional)" maxLength={80} className="c2" />
-                <CampoFicha {...campo('modelo2')} rotulo="Modelo nº 2 (opcional)" maxLength={80} className="c2" />
-                <CampoFicha
-                  {...campo('valor2')}
-                  rotulo="Valor nº 2 (opcional)"
-                  inputMode="numeric"
-                  placeholder="R$ 0,00"
-                  icone="/imgs/cifrao.svg"
-                  className="c2"
-                />
-              </div>
-            </div>
-
-            {/* Embaixo: endereço à esquerda e o envio automático no canto direito */}
-            <div className="ficha-base c12">
-              <div className="ficha-grade">
-                <CampoFicha {...campo('cep')} rotulo="CEP" inputMode="numeric" placeholder="00000-000" className="c4" />
-                <CampoFicha {...campo('logradouro')} rotulo="Endereço" maxLength={150} className={colunas('logradouro', 'c8')} />
-
-                <CampoFicha {...campo('numeroEndereco')} rotulo="Número" maxLength={20} className="c3" />
-                <CampoFicha {...campo('complemento')} rotulo="Complemento" maxLength={100} placeholder="Apto, bloco..." className="c4" />
-                <CampoFicha {...campo('bairro')} rotulo="Bairro" maxLength={100} className={colunas('bairro', 'c5')} />
-
-                <CampoFicha {...campo('cidade')} rotulo="Cidade" maxLength={100} className={colunas('cidade', 'c5')} />
-                <CampoFicha {...campo('uf')} rotulo="UF" placeholder="SP" className={colunas('uf', 'c2')} />
-                <CampoFicha {...campo('pontoReferencia')} rotulo="Ponto de referência" maxLength={200} className="c5" />
-
-                {/* Nota no espaço livre embaixo do endereço: sobra altura para o calendário */}
-                <p className="ficha-nota c12">
-                  <span aria-hidden="true">*</span> Obrigatório. O celular recebe a mensagem automática.
-                  {estadoCep && estadoCep !== 'encontrado' && (
-                    <strong className={estadoCep === 'buscando' ? 'ficha-cep' : 'ficha-cep erro'} role="status">
-                      {TEXTO_CEP[estadoCep]}
-                    </strong>
-                  )}
-                </p>
-              </div>
-
-              {/* Calendário: clicar num dia marca o próximo envio da mensagem; os seguintes saem a cada N meses */}
-              <section className="ficha-envio" aria-labelledby="cliente-envio-titulo">
-                <h2 id="cliente-envio-titulo" className="ficha-topico">
-                  Calendário
-                </h2>
-                <div className="ficha-envio-corpo">
-                  <CalendarioEnvio
-                    id="cliente-envioDia"
-                    dia={valores.envioDia}
-                    hora={valores.envioHora}
-                    agendados={agendados}
-                    lembretes={lembretes}
-                    onLembretes={(lista) => {
-                      setLembretes(lista)
-                      setErroServidor({})
-                      setAviso(null)
-                    }}
-                    mesesMaximo={INTERVALO_MAXIMO}
-                    erro={erros.envioDia}
-                    onEscolher={campo('envioDia').onChange}
+            {/* Meio da ficha: à esquerda os aparelhos, o endereço e (embaixo do Valor) o horário do envio;
+                à direita, da altura de tudo isso, o calendário com o quadro de lembretes */}
+            <div className="ficha-meio c12">
+              <div className="ficha-meio-esquerda">
+                {/* Aparelho do cliente: item, marca, modelo e valor; embaixo, um 2º aparelho (opcional) */}
+                <div className="ficha-grade">
+                  <CampoFicha {...campo('item')} rotulo="Item" maxLength={120} placeholder="Ex.: Purificador" className="c3" />
+                  <CampoFicha {...campo('marca')} rotulo="Marca" maxLength={80} className="c3" />
+                  <CampoFicha {...campo('modelo')} rotulo="Modelo" maxLength={80} className="c3" />
+                  <CampoFicha
+                    {...campo('valor')}
+                    rotulo="Valor"
+                    inputMode="numeric"
+                    placeholder="R$ 0,00"
+                    icone="/imgs/cifrao.svg"
+                    className="c3"
                   />
 
-                  {/* Horário e os envios já agendados: o robô manda cada um e marca o seguinte */}
+                  <CampoFicha {...campo('item2')} rotulo="Item nº 2 (opcional)" maxLength={120} className="c3" />
+                  <CampoFicha {...campo('marca2')} rotulo="Marca nº 2 (opcional)" maxLength={80} className="c3" />
+                  <CampoFicha {...campo('modelo2')} rotulo="Modelo nº 2 (opcional)" maxLength={80} className="c3" />
+                  <CampoFicha
+                    {...campo('valor2')}
+                    rotulo="Valor nº 2 (opcional)"
+                    inputMode="numeric"
+                    placeholder="R$ 0,00"
+                    icone="/imgs/cifrao.svg"
+                    className="c3"
+                  />
+                </div>
+
+                {/* Endereço à esquerda; embaixo do Valor, o horário do envio e os botões */}
+                <div className="ficha-meio-baixo">
+                  <div className="ficha-grade">
+                    <CampoFicha {...campo('cep')} rotulo="CEP" inputMode="numeric" placeholder="00000-000" className="c4" />
+                    <CampoFicha {...campo('logradouro')} rotulo="Endereço" maxLength={150} className={colunas('logradouro', 'c8')} />
+
+                    <CampoFicha {...campo('numeroEndereco')} rotulo="Número" maxLength={20} className="c3" />
+                    <CampoFicha {...campo('complemento')} rotulo="Complemento" maxLength={100} placeholder="Apto, bloco..." className="c4" />
+                    <CampoFicha {...campo('bairro')} rotulo="Bairro" maxLength={100} className={colunas('bairro', 'c5')} />
+
+                    <CampoFicha {...campo('cidade')} rotulo="Cidade" maxLength={100} className={colunas('cidade', 'c5')} />
+                    <CampoFicha {...campo('uf')} rotulo="UF" placeholder="SP" className={colunas('uf', 'c2')} />
+                    <CampoFicha {...campo('pontoReferencia')} rotulo="Ponto de referência" maxLength={200} className="c5" />
+
+                    {/* Observação logo abaixo de Cidade, UF e Ponto de referência */}
+                    <CampoFicha {...campo('observacao')} rotulo="Observação" maxLength={2000} linhas={3} className="c12" />
+                  </div>
+
+                  {/* Horário do envio: o robô manda a mensagem nos dias marcados no calendário */}
                   <div className="ficha-envio-agenda" aria-live="polite">
                     <CampoFicha {...campo('envioHora')} rotulo="Selecione o horário do envio" type="time" />
                     {/* O intervalo e as datas seguintes são salvos, mas não aparecem aqui (só marcados no calendário) */}
@@ -631,8 +596,39 @@ export default function ClienteFormPage() {
                     )}
                   </div>
                 </div>
+              </div>
+
+              {/* Calendário: clicar num dia marca o envio da mensagem ou um lembrete */}
+              <section className="ficha-envio" aria-labelledby="cliente-envio-titulo">
+                <h2 id="cliente-envio-titulo" className="sr-only">
+                  Calendário
+                </h2>
+                <CalendarioEnvio
+                  id="cliente-envioDia"
+                  dia={valores.envioDia}
+                  hora={valores.envioHora}
+                  agendados={agendados}
+                  lembretes={lembretes}
+                  onLembretes={(lista) => {
+                    setLembretes(lista)
+                    setErroServidor({})
+                    setAviso(null)
+                  }}
+                  mesesMaximo={INTERVALO_MAXIMO}
+                  erro={erros.envioDia}
+                  onEscolher={campo('envioDia').onChange}
+                />
               </section>
             </div>
+
+            <p className="ficha-nota c12">
+              <span aria-hidden="true">*</span> Obrigatório. O celular recebe a mensagem automática.
+              {estadoCep && estadoCep !== 'encontrado' && (
+                <strong className={estadoCep === 'buscando' ? 'ficha-cep' : 'ficha-cep erro'} role="status">
+                  {TEXTO_CEP[estadoCep]}
+                </strong>
+              )}
+            </p>
           </div>
 
         </div>

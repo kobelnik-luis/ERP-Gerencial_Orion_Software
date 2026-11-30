@@ -184,10 +184,19 @@
   color: var(--texto-suave);
 }
 
-.pdv-cliente .pdv-sugestoes button {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
+/* Clientes: foto redonda (ou um bonequinho) à esquerda do nome e do celular */
+.pdv-sugestoes-clientes img,
+.pdv-sugestoes-clientes .pdv-sugestao-sem-foto {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 1.15rem;
+}
+
+/* Lista inteira (campo vazio clicado): um pouco mais alta, rola por dentro */
+.pdv-sugestoes-produtos,
+.pdv-sugestoes-clientes {
+  max-height: min(28rem, 60vh);
 }
 
 .pdv-sugestoes img,

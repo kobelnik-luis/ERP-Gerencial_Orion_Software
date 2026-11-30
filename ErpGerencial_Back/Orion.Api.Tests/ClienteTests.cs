@@ -46,6 +46,24 @@ public class ClienteTests(ApiDeTeste api)
     }
 
     [Fact]
+    public async Task Lista_os_dias_das_mensagens_programadas()
+    {
+        var http = (await api.NovaConta()).Http;
+        // Envio daqui a 3 dias, às 10h (Brasília): o intervalo vira "3 dias" e os seguintes caem de 3 em 3 dias
+        var brasilia = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+        var hoje = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, brasilia));
+        var envio = TimeZoneInfo.ConvertTimeToUtc(hoje.AddDays(3).ToDateTime(new TimeOnly(10, 0)), brasilia);
+        var criado = await http.Post("/api/clientes", new { nome = "Edu Envio", celular = "16988882222", envioEm = envio });
+        Assert.True(criado.Status == HttpStatusCode.Created, criado.ToString());
+
+        var de = hoje.ToString("yyyy-MM-dd");
+        var ate = hoje.AddDays(10).ToString("yyyy-MM-dd");
+        var dias = (await http.Get($"/api/clientes/envios-programados?de={de}&ate={ate}")).Json.EnumerateArray()
+            .Select(d => d.GetProperty("data").GetString()).ToList();
+        Assert.Equal([hoje.AddDays(3).ToString("yyyy-MM-dd"), hoje.AddDays(6).ToString("yyyy-MM-dd"), hoje.AddDays(9).ToString("yyyy-MM-dd")], dias);
+    }
+
+    [Fact]
     public async Task Guarda_substitui_e_mantem_os_lembretes()
     {
         var http = (await api.NovaConta()).Http;
@@ -74,6 +92,10 @@ public class ClienteTests(ApiDeTeste api)
         var novos = trocado["lembretes"].EnumerateArray().ToList();
         Assert.Single(novos);
         Assert.Equal("Revisão", novos[0].GetProperty("texto").GetString());
+
+        // Tela inicial: os lembretes dos clientes de hoje em diante, com o nome do cliente
+        var proximos = (await http.Get("/api/clientes/lembretes")).Json.EnumerateArray().ToList();
+        Assert.Contains(proximos, l => l.GetProperty("texto").GetString() == "Revisão" && l.GetProperty("cliente").GetString() == "Lia Lembrete");
 
         // Lembrete vazio não passa
         var vazio = await http.Put($"/api/clientes/{id}", new

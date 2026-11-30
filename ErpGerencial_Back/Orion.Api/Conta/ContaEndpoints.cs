@@ -19,9 +19,10 @@ public record ContaDto(
     bool Administrador,
     string? Empresa,
     DateTime CriadoEm,
-    string Exclusao);
+    string Exclusao,
+    string? Sobrenome = null);
 
-public record EditarContaRequest(string Nome, string? Telefone);
+public record EditarContaRequest(string Nome, string? Telefone, string? Sobrenome = null);
 public record TrocarSenhaRequest(string? SenhaAtual, string NovaSenha);
 public record TrocarEmailRequest(string NovoEmail, string? Senha);
 public record ConfirmarEmailRequest(Guid DesafioId, string Codigo);
@@ -58,9 +59,12 @@ public static class ContaEndpoints
         Validacao.Nome(erros, "nome", req.Nome, "Digite seu nome", 120);
         var telefone = Validacao.SoDigitos(req.Telefone ?? "");
         if (telefone.Length > 0 && telefone.Length is not (10 or 11)) erros["telefone"] = ["Número incompleto"];
+        var sobrenome = req.Sobrenome?.Trim() ?? "";
+        if (sobrenome.Length > 120) erros["sobrenome"] = ["Máximo de 120 letras"];
         if (erros.Count > 0) return Results.ValidationProblem(erros);
 
         usuario.Nome = req.Nome.Trim();
+        usuario.Sobrenome = sobrenome.Length > 0 ? sobrenome : null;
         usuario.Telefone = telefone.Length > 0 ? telefone : null;
         await db.SaveChangesAsync();
         return Results.Ok(await Dto(db, usuario));
@@ -213,7 +217,7 @@ public static class ContaEndpoints
 
     private static async Task<ContaDto> Dto(OrionDbContext db, Usuario u) =>
         new(u.Id, u.Nome, u.Email, u.Telefone, u.Administrador,
-            u.Empresa?.Nome, u.CriadoEm, await TipoDeExclusao(db, u));
+            u.Empresa?.Nome, u.CriadoEm, await TipoDeExclusao(db, u), u.Sobrenome);
 
     private static IResult CodigoInvalido(string mensagem) =>
         Results.BadRequest(new { erro = mensagem, campo = "codigo" });

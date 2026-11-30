@@ -6,4 +6,4 @@ import type { TipoNota } from '../../../services/api'
  */
 export const EMISSOR_GOV = 'https://www.nfse.gov.br/EmissorNacional/DPS/Pessoas'
 
-export const NOME_NOTA: Record<TipoNota, string> = { cupom: 'Cupom fiscal', nota: 'Nota fiscal' }
+export const NOME_NOTA: Record<TipoNota, string> = { cupom: 'Cupom', nota: 'Nota fiscal' }

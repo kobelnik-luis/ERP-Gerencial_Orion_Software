@@ -15,6 +15,7 @@ import {
   obterEmpresa,
   mensagemDe,
   obterCliente,
+  urlFotoCliente,
   urlImagemProduto,
   type Cliente,
   type Empresa,
@@ -101,10 +102,16 @@ export default function CupomFormPage() {
   const [cliente, setCliente] = useState<Cliente | null>(null)
   const [clienteNome, setClienteNome] = useState('')
   const [sugestoesClientes, setSugestoesClientes] = useState<Cliente[]>([])
+  // Lista de todos os clientes ao clicar no campo vazio (para quem não lembra o nome)
+  const [listaClientesAberta, setListaClientesAberta] = useState(false)
+  const [todosClientes, setTodosClientes] = useState<Cliente[] | null>(null)
 
   // Produto e itens
   const [codigo, setCodigo] = useState('')
   const [resultados, setResultados] = useState<Produto[] | null>(null)
+  // Lista de todos os produtos (com foto) ao clicar no campo vazio (para quem não lembra o nome)
+  const [listaProdutosAberta, setListaProdutosAberta] = useState(false)
+  const [todosProdutos, setTodosProdutos] = useState<Produto[] | null>(null)
   const [itens, setItens] = useState<Item[]>([])
   const [selecionado, setSelecionado] = useState<number | null>(null)
 
@@ -181,6 +188,31 @@ export default function CupomFormPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clienteNome, cliente, sessao.token])
 
+  // Campo vazio e clicado: carrega a lista inteira uma vez (os mais recentes primeiro)
+  useEffect(() => {
+    if (!listaClientesAberta || todosClientes || !podeVerClientes) return
+    let ativo = true
+    listarClientes(sessao.token, '', 1)
+      .then((l) => ativo && setTodosClientes(l.itens))
+      .catch((e) => ativo && sessaoExpirada(e))
+    return () => {
+      ativo = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listaClientesAberta, sessao.token])
+
+  useEffect(() => {
+    if (!listaProdutosAberta || todosProdutos) return
+    let ativo = true
+    listarProdutos(sessao.token, '', 1)
+      .then((l) => ativo && setTodosProdutos(l.itens))
+      .catch((e) => ativo && !sessaoExpirada(e) && setErro(mensagemDe(e)))
+    return () => {
+      ativo = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listaProdutosAberta, sessao.token])
+
   // Produtos enquanto digita no campo do código (nome, código ou código de barras)
   useEffect(() => {
     const termo = codigo.trim()
@@ -235,6 +267,7 @@ export default function CupomFormPage() {
     }
     setCodigo('')
     setResultados(null)
+    setListaProdutosAberta(false)
     setErro(null)
     document.getElementById('pdv-codigo')?.focus()
   }
@@ -301,7 +334,11 @@ export default function CupomFormPage() {
   })
 
   const teclaCodigo = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Escape') setResultados(null)
+    if (e.key === 'Escape') {
+      setResultados(null)
+      setListaProdutosAberta(false)
+    }
+    if (e.key === 'ArrowDown' && !codigo.trim()) setListaProdutosAberta(true)
     if (e.key !== 'Enter') return
     e.preventDefault()
     void adicionarPorCodigo(codigo)
@@ -311,7 +348,17 @@ export default function CupomFormPage() {
     setCliente(c)
     setClienteNome(c.nome)
     setSugestoesClientes([])
+    setListaClientesAberta(false)
   }
+
+  // Lista mostrada embaixo de cada campo: o que foi buscado ou, com o campo vazio e clicado, todos
+  const listaClientes =
+    sugestoesClientes.length > 0
+      ? sugestoesClientes
+      : listaClientesAberta && !cliente && !clienteNome.trim()
+        ? (todosClientes ?? [])
+        : []
+  const listaProdutos = resultados ?? (listaProdutosAberta && !codigo.trim() ? todosProdutos : null)
 
   // ---------- Valores ----------
   const subtotal = Math.round(itens.reduce((soma, i) => soma + totalDoItem(i), 0) * 100) / 100
@@ -423,7 +470,7 @@ export default function CupomFormPage() {
         </Link>
         <p className="pdv-situacao">
           <strong>{itens.length > 0 ? 'Venda em andamento' : 'Caixa livre'}</strong>
-          <span className="pdv-dica-topo"> · Escaneie ou digite o nome do produto · F4 gera o cupom</span>
+          <span className="pdv-dica-topo"> · Escaneie ou digite o nome do produto · F4 gera o recibo</span>
         </p>
         <time className="pdv-relogio">{relogio}</time>
       </header>
@@ -443,8 +490,15 @@ export default function CupomFormPage() {
           <input
             id="pdv-cliente"
             value={clienteNome}
-            placeholder={podeVerClientes ? 'Consumidor (digite para buscar)' : 'Consumidor'}
+            placeholder={podeVerClientes ? 'Consumidor (clique para ver a lista ou digite)' : 'Consumidor'}
             autoComplete="off"
+            onClick={() => podeVerClientes && setListaClientesAberta(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setListaClientesAberta(false)
+              if (e.key === 'ArrowDown' && podeVerClientes) setListaClientesAberta(true)
+            }}
+            // Sai do campo: fecha a lista (um instante depois, para o clique numa opção valer)
+            onBlur={() => window.setTimeout(() => setListaClientesAberta(false), 200)}
             onChange={(e) => {
               setClienteNome(e.target.value)
               if (cliente) setCliente(null)
@@ -458,14 +512,26 @@ export default function CupomFormPage() {
               {pessoaJuridica && ' · preço PJ'}
             </span>
           )}
-          {sugestoesClientes.length > 0 && (
-            <ul className="pdv-sugestoes" aria-label="Clientes encontrados">
-              {sugestoesClientes.map((c) => (
+          {listaClientesAberta && !cliente && !clienteNome.trim() && !todosClientes && (
+            <ul className="pdv-sugestoes" aria-label="Clientes">
+              <li className="pdv-sugestao-vazia">Carregando os clientes...</li>
+            </ul>
+          )}
+          {listaClientes.length > 0 && (
+            <ul className="pdv-sugestoes pdv-sugestoes-clientes" aria-label="Clientes">
+              {listaClientes.map((c) => (
                 <li key={c.id}>
-                  <button type="button" onClick={() => escolherCliente(c)}>
-                    <strong>{c.nome}</strong>
-                    <span>
-                      {[formatarTelefone(c.celular), c.documento && formatarDocumento(c.documento)].filter(Boolean).join(' · ')}
+                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => escolherCliente(c)}>
+                    {c.fotoId ? (
+                      <img src={urlFotoCliente(c.fotoId)} alt="" />
+                    ) : (
+                      <span className="pdv-sugestao-sem-foto" aria-hidden="true">👤</span>
+                    )}
+                    <span className="pdv-sugestao-textos">
+                      <strong>{c.nome}</strong>
+                      <span>
+                        {[formatarTelefone(c.celular), c.documento && formatarDocumento(c.documento)].filter(Boolean).join(' · ')}
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -515,13 +581,25 @@ export default function CupomFormPage() {
                 maxLength={200}
                 onChange={(e) => setCodigo(e.target.value)}
                 onKeyDown={teclaCodigo}
+                onClick={() => setListaProdutosAberta(true)}
+                // Sai do campo: fecha a lista inteira (um instante depois, para o clique num produto valer)
+                onBlur={() => window.setTimeout(() => setListaProdutosAberta(false), 200)}
               />
-              {resultados && (
-                <ul className="pdv-sugestoes" aria-label="Produtos encontrados">
-                  {resultados.length === 0 && <li className="pdv-sugestao-vazia">Nenhum produto encontrado</li>}
-                  {resultados.map((p) => (
+              {listaProdutosAberta && !codigo.trim() && !todosProdutos && (
+                <ul className="pdv-sugestoes" aria-label="Produtos">
+                  <li className="pdv-sugestao-vazia">Carregando os produtos...</li>
+                </ul>
+              )}
+              {listaProdutos && (
+                <ul className="pdv-sugestoes pdv-sugestoes-produtos" aria-label={resultados ? 'Produtos encontrados' : 'Produtos'}>
+                  {listaProdutos.length === 0 && (
+                    <li className="pdv-sugestao-vazia">
+                      {resultados ? 'Nenhum produto encontrado' : 'Nenhum produto cadastrado'}
+                    </li>
+                  )}
+                  {listaProdutos.map((p) => (
                     <li key={p.id}>
-                      <button type="button" onClick={() => adicionarProduto(p)}>
+                      <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => adicionarProduto(p)}>
                         {p.imagens[0] ? (
                           <img src={urlImagemProduto(p.imagens[0])} alt="" />
                         ) : (
@@ -749,7 +827,7 @@ export default function CupomFormPage() {
           <div className="pdv-botoes">
             <button type="button" className="pdv-botao gerar" onClick={() => void gerarCupom()} disabled={salvando}>
               <IconeCheck tamanho={22} />
-              {salvando ? 'Gerando...' : 'Gerar cupom'}
+              {salvando ? 'Gerando...' : 'Gerar recibo'}
             </button>
             <button
               type="button"

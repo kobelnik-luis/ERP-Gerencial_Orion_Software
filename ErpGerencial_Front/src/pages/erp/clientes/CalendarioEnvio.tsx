@@ -1,21 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { feriado } from '../../../components/folhinha/feriados'
+import Folhinha, { hojeIso, type Marca } from '../../../components/folhinha/Folhinha'
 import { IconeLixeira } from '../../../components/icones/Icones'
-import type { Lembrete } from '../../../services/api'
-import { feriado } from './feriados'
-
-const MESES = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
-]
-const SEMANA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
-const SEMANA_NOME = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+import { obterAgenda, type Lembrete } from '../../../services/api'
+import { useErp } from '../contexto'
 
 /** Linhas do quadro de lembretes embaixo do calendário (mínimo; cresce quando há mais). */
 const LINHAS_QUADRO = 3
 const LEMBRETE_MAXIMO = 200
 
 const dois = (n: number) => String(n).padStart(2, '0')
-const paraDia = (ano: number, mes: number, dia: number) => `${ano}-${dois(mes + 1)}-${dois(dia)}`
 
 /** "2026-12-14" → "segunda-feira, 14 de dezembro de 2026" */
 const diaPorExtenso = (dia: string) => {
@@ -27,20 +21,6 @@ const diaPorExtenso = (dia: string) => {
     year: 'numeric',
   })
 }
-
-/** Seta desenhada (o caractere ‹ › fica baixo no botão, preso à linha de base da fonte). */
-const Seta = ({ direcao }: { direcao: 'esquerda' | 'direita' }) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-    <path
-      d={direcao === 'esquerda' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-)
 
 /** Sino do lembrete. */
 const IconeSino = ({ tamanho = 44 }: { tamanho?: number }) => (
@@ -94,8 +74,21 @@ type Linha =
  * Embaixo, o quadro "Lembretes" lista os feriados, os lembretes e os envios do mês.
  */
 export default function CalendarioEnvio({ id, dia, hora, agendados, lembretes, onEscolher, onLembretes, mesesMaximo, erro }: Props) {
+  const { sessao } = useErp()
   const agora = new Date()
-  const hoje = paraDia(agora.getFullYear(), agora.getMonth(), agora.getDate())
+  const hoje = hojeIso()
+  // Lembretes da própria pessoa (Contas pessoais e Calendário): dias em amarelo
+  const [meusDias, setMeusDias] = useState<Set<string>>(new Set())
+
+  useEffect(() => {
+    let ativo = true
+    obterAgenda(sessao.token)
+      .then((a) => ativo && setMeusDias(new Set(a.itens.map((i) => i.data))))
+      .catch(() => {})
+    return () => {
+      ativo = false
+    }
+  }, [sessao.token])
   // Mês mostrado: o do dia escolhido ou o atual
   const [visto, setVisto] = useState(() => {
     const [a, m] = (dia || hoje).split('-').map(Number)
@@ -120,14 +113,7 @@ export default function CalendarioEnvio({ id, dia, hora, agendados, lembretes, o
       return { ano: d.getFullYear(), mes: d.getMonth() }
     })
 
-  const primeiroDia = new Date(visto.ano, visto.mes, 1).getDay()
   const diasNoMes = new Date(visto.ano, visto.mes + 1, 0).getDate()
-  // Completa a última semana para a grade fechar como numa folhinha
-  const total = Math.ceil((primeiroDia + diasNoMes) / 7) * 7
-  const celulas: (number | null)[] = Array.from({ length: total }, (_, i) => {
-    const n = i - primeiroDia + 1
-    return n >= 1 && n <= diasNoMes ? n : null
-  })
   const envios = new Set(agendados)
   const comLembrete = new Set(lembretes.map((l) => l.data))
 
@@ -167,53 +153,29 @@ export default function CalendarioEnvio({ id, dia, hora, agendados, lembretes, o
 
   return (
     <div id={id} className={erro ? 'calendario com-erro' : 'calendario'} tabIndex={-1} aria-describedby={erro ? `${id}-erro` : undefined}>
-      <div className="calendario-topo">
-        <button type="button" onClick={() => mudarMes(-1)} disabled={indice <= 0} aria-label="Mês anterior">
-          <Seta direcao="esquerda" />
-        </button>
-        <strong className="calendario-titulo" aria-live="polite">
-          <span className="calendario-mes">{MESES[visto.mes]}</span>
-          <span className="calendario-ano">{visto.ano}</span>
-        </strong>
-        <button type="button" onClick={() => mudarMes(1)} disabled={indice >= mesesMaximo} aria-label="Próximo mês">
-          <Seta direcao="direita" />
-        </button>
-      </div>
-
-      <div className="calendario-grade" role="grid" aria-label={`${MESES[visto.mes]} de ${visto.ano}`}>
-        {SEMANA.map((s, i) => (
-          <span key={s} className={i === 0 ? 'calendario-semana domingo' : 'calendario-semana'} title={SEMANA_NOME[i]} aria-hidden="true">
-            {s}
-          </span>
-        ))}
-        {celulas.map((n, i) => {
-          if (n === null) return <span key={`v${i}`} className="calendario-vazio" />
-          const d = paraDia(visto.ano, visto.mes, n)
-          const nomeFeriado = feriado(d)
-          // Cor do número: envio (verde) > lembrete (azul) > domingo ou feriado (vermelho)
-          const cor = envios.has(d) ? 'verde' : comLembrete.has(d) ? 'azul' : i % 7 === 0 || nomeFeriado ? 'vermelho' : null
-          const classe = ['calendario-dia', cor, d === dia && 'escolhido', d === hoje && 'hoje'].filter(Boolean).join(' ')
-          const extras = [
-            nomeFeriado && `feriado: ${nomeFeriado}`,
-            envios.has(d) && 'envio automático',
-            comLembrete.has(d) && 'com lembrete',
-          ].filter(Boolean)
-          return (
-            <button
-              key={d}
-              type="button"
-              className={classe}
-              disabled={d < hoje}
-              aria-pressed={d === dia}
-              title={nomeFeriado ? `Feriado: ${nomeFeriado}` : undefined}
-              aria-label={`${n} de ${MESES[visto.mes]}${extras.length ? `, ${extras.join(', ')}` : ''}`}
-              onClick={() => setDiaAberto(d)}
-            >
-              {n}
-            </button>
+      {/* Folhinha: faixa azul com o mês; domingos, sábados e feriados em vermelho; o dia clicado em azul.
+          Envio automático: número verde; lembrete: número azul. Dias que já passaram ficam apagados. */}
+      <Folhinha
+        ano={visto.ano}
+        mes={visto.mes}
+        onMudarMes={mudarMes}
+        podeVoltar={indice > 0}
+        podeAvancar={indice < mesesMaximo}
+        selecionado={dia || undefined}
+        legenda
+        marcas={(d) =>
+          [envios.has(d) && 'verde', comLembrete.has(d) && 'laranja', meusDias.has(d) && 'amarelo'].filter(
+            (m): m is Marca => !!m,
           )
-        })}
-      </div>
+        }
+        rotuloDia={(d) =>
+          [envios.has(d) && 'mensagem programada', comLembrete.has(d) && 'lembrete do cliente', meusDias.has(d) && 'seu lembrete']
+            .filter(Boolean)
+            .join(', ') || null
+        }
+        desligado={(d) => d < hoje}
+        onDia={setDiaAberto}
+      />
 
       {/* Quadro pautado (como o "Lembrete" da folhinha): feriados, lembretes e envios do mês */}
       <div className="calendario-feriados">

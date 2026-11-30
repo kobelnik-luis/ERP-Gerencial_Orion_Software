@@ -7,7 +7,7 @@ export default function InicioPage() {
   return (
     <main className="inicio">
       <section className="inicio-painel">
-        <img src="/imgs/logo-orion.png" alt="Órion" className="inicio-logo" />
+        <img src="/imgs/orion-logo.png" alt="Órion" className="inicio-logo" />
         <h1 className="inicio-slogan">Tenha controle total sobre o que é seu.</h1>
       </section>
 

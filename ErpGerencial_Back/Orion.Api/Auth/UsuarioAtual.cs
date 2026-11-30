@@ -16,7 +16,8 @@ public record UsuarioDto(
     bool Administrador,
     List<string> Permissoes,
     bool Ativo,
-    DateTime CriadoEm);
+    DateTime CriadoEm,
+    string? Sobrenome = null);
 
 public record EmpresaResumo(Guid Id, string Nome);
 
@@ -35,7 +36,7 @@ public static class UsuarioAtual
     }
 
     public static UsuarioDto Dto(Usuario u) =>
-        new(u.Id, u.Nome, u.Email, u.Telefone, u.Administrador, Permissoes.De(u), u.Ativo, u.CriadoEm);
+        new(u.Id, u.Nome, u.Email, u.Telefone, u.Administrador, Permissoes.De(u), u.Ativo, u.CriadoEm, u.Sobrenome);
 
     public static SessaoResponse Sessao(Usuario u, TokenService tokens) =>
         new(tokens.Gerar(u), Dto(u), new EmpresaResumo(u.EmpresaId, u.Empresa!.Nome));

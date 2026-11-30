@@ -60,7 +60,7 @@ export default function ContaPage() {
   // Nome e e-mail aparecem no topo do ERP: a sessão acompanha as mudanças.
   const aoAtualizar = (c: Conta) => {
     setConta(c)
-    atualizarSessao({ ...sessao, usuario: { ...sessao.usuario, nome: c.nome, email: c.email } })
+    atualizarSessao({ ...sessao, usuario: { ...sessao.usuario, nome: c.nome, sobrenome: c.sobrenome, email: c.email } })
   }
 
   return (
@@ -94,6 +94,7 @@ function SecaoDados({ conta, aoAtualizar }: PropsSecao) {
   const { sessao } = useErp()
   const sessaoExpirada = useSessaoExpirada()
   const [nome, setNome] = useState(conta.nome)
+  const [sobrenome, setSobrenome] = useState(conta.sobrenome ?? '')
   const [telefone, setTelefone] = useState(formatarTelefone(conta.telefone ?? ''))
   const [enviado, setEnviado] = useState(false)
   const [salvando, setSalvando] = useState(false)
@@ -104,6 +105,7 @@ function SecaoDados({ conta, aoAtualizar }: PropsSecao) {
     : {
         nome: !nome.trim() ? 'Obrigatório' : nome.trim().length < 3 ? 'Mínimo de 3 letras' : undefined,
         telefone: telefone && !telefoneValido(telefone) ? 'Incompleto' : undefined,
+        sobrenome: sobrenome.trim().length > 120 ? 'Máximo de 120 letras' : undefined,
       }
 
   const mudou = (setter: (v: string) => void, mascara?: (v: string) => string) => (v: string) => {
@@ -114,10 +116,10 @@ function SecaoDados({ conta, aoAtualizar }: PropsSecao) {
   const salvar = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setEnviado(true)
-    if (nome.trim().length < 3 || (telefone && !telefoneValido(telefone))) return
+    if (nome.trim().length < 3 || (telefone && !telefoneValido(telefone)) || sobrenome.trim().length > 120) return
     setSalvando(true)
     try {
-      aoAtualizar(await editarConta(sessao.token, { nome, telefone }))
+      aoAtualizar(await editarConta(sessao.token, { nome, sobrenome, telefone }))
       setEnviado(false)
       avisarSalvo('Alterações feitas com sucesso', 'Seus dados')
     } catch (erro) {
@@ -130,7 +132,16 @@ function SecaoDados({ conta, aoAtualizar }: PropsSecao) {
   return (
     <Secao numero={1} titulo="Dados">
       <form className="erp-form" onSubmit={salvar} noValidate>
-        <CampoTexto id="conta-nome" rotulo="Nome" autoComplete="name" valor={nome} onChange={mudou(setNome)} erro={erros.nome} />
+        <CampoTexto id="conta-nome" rotulo="Nome" autoComplete="given-name" valor={nome} onChange={mudou(setNome)} erro={erros.nome} />
+        {/* Nos recibos aparece só o primeiro nome de quem vendeu */}
+        <CampoTexto
+          id="conta-sobrenome"
+          rotulo="Sobrenome"
+          autoComplete="family-name"
+          valor={sobrenome}
+          onChange={mudou(setSobrenome)}
+          erro={erros.sobrenome}
+        />
         <CampoTexto
           id="conta-telefone"
           rotulo="Celular (WhatsApp)"

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { IconeAviaoPapel } from '../../components/icones/Icones'
+import { IlustracaoConversa } from '../../components/icones/Ilustracoes'
 import { listarMensagensHoje, type MensagemHoje } from '../../services/api'
 import { formatarTelefone } from '../../utils/validacao'
 import { linkWhatsapp } from '../../utils/whatsapp'
@@ -59,8 +61,8 @@ export default function MensagensHoje() {
   const atrasadasNaFila = atrasadas.filter((m) => m.situacao === 'agendada').length
 
   return (
-    <section className="mensagens-hoje" aria-labelledby="mensagens-hoje-titulo">
-      <header className="mensagens-hoje-topo">
+    <section className="mensagens-hoje quadro-inicio" aria-labelledby="mensagens-hoje-titulo">
+      <header className="mensagens-hoje-topo quadro-topo">
         <h2 id="mensagens-hoje-titulo">
           <img src="/imgs/whatsapp.png" alt="" aria-hidden="true" />
           Mensagens automáticas de hoje
@@ -73,7 +75,12 @@ export default function MensagensHoje() {
             {atrasadas.length > 0 && <span className="atrasada">{atrasadas.length} atrasadas</span>}
           </p>
         )}
+        <span className="quadro-topo-icone" aria-hidden="true">
+          <IconeAviaoPapel tamanho={26} />
+        </span>
       </header>
+
+      <div className="quadro-corpo">
 
       {atrasadas.length > 0 && (
         <p className="mensagens-hoje-recapitulacao" role="status">
@@ -89,7 +96,11 @@ export default function MensagensHoje() {
       {!lista && !falhou && <p className="mensagens-hoje-vazio">Carregando...</p>}
       {falhou && !lista && <p className="mensagens-hoje-vazio">Não foi possível carregar as mensagens de hoje.</p>}
       {lista && lista.length === 0 && (
-        <p className="mensagens-hoje-vazio">Nenhuma mensagem automática para hoje.</p>
+        <div className="quadro-vazio">
+          <IlustracaoConversa tamanho={118} />
+          <span className="quadro-vazio-traco" aria-hidden="true" />
+          <p>Nenhuma mensagem automática para hoje.</p>
+        </div>
       )}
 
       {lista && lista.length > 0 && (
@@ -128,6 +139,7 @@ export default function MensagensHoje() {
           })}
         </ul>
       )}
+      </div>
     </section>
   )
 }

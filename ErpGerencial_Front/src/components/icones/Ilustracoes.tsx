@@ -1,5 +1,5 @@
 // Ilustrações coloridas: botões grandes da tela inicial, faixas das páginas e telas de acesso.
-// Produtos, Clientes, Financeiro, Vendas, Cupom fiscal, Ordem de serviço, Entrar e Cadastro são imagens
+// Produtos, Clientes, Financeiro, Vendas, Cupom, Ordem de serviço, Entrar e Cadastro são imagens
 // (public/imgs/ilustracoes);
 // as outras ainda são desenhadas aqui em código (SVG).
 
@@ -35,6 +35,11 @@ const svg = (tamanho: number) => ({
   'aria-hidden': true,
 })
 
+/** Folha de calendário com os dias em vermelho e preto (Contas pessoais e Calendário). */
+export function IlustracaoCalendario({ tamanho = 112 }: Props) {
+  return <Imagem arquivo="calendario" tamanho={tamanho} />
+}
+
 /** Caixas de papelão com etiqueta (Produtos). */
 export function IlustracaoProdutos({ tamanho = 112 }: Props) {
   return <Imagem arquivo="produtos" tamanho={tamanho} />
@@ -55,7 +60,7 @@ export function IlustracaoVendas({ tamanho = 112 }: Props) {
   return <Imagem arquivo="vendas" tamanho={tamanho} />
 }
 
-/** Cupom com cifrão (Cupom fiscal). */
+/** Cupom com cifrão (Cupom). */
 export function IlustracaoCupomFiscal({ tamanho = 112 }: Props) {
   return <Imagem arquivo="cupom-fiscal" tamanho={tamanho} />
 }
@@ -173,6 +178,43 @@ export function IlustracaoConstrucao({ tamanho = 112 }: Props) {
         <path d="M100 14a14 14 0 0 1 12 21h-24a14 14 0 0 1 12-21Z" fill="#1f7a99" />
         <rect x="96" y="14" width="8" height="12" fill="#f8f8f8" />
       </g>
+    </svg>
+  )
+}
+
+/** Dois balões de conversa (nenhuma mensagem automática hoje). */
+export function IlustracaoConversa({ tamanho = 120 }: { tamanho?: number }) {
+  return (
+    <svg width={tamanho} height={tamanho * 0.78} viewBox="0 0 120 94" aria-hidden="true">
+      <defs>
+        <linearGradient id="conversa-frente" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3d8bff" />
+          <stop offset="100%" stopColor="#1557d6" />
+        </linearGradient>
+        <linearGradient id="conversa-tras" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#bcd6ff" />
+          <stop offset="100%" stopColor="#8db7f7" />
+        </linearGradient>
+      </defs>
+      <path d="M48 30h52a14 14 0 0 1 14 14v18a14 14 0 0 1-14 14h-6l2 14-16-14H48a14 14 0 0 1-14-14V44a14 14 0 0 1 14-14z" fill="url(#conversa-tras)" />
+      <path d="M18 6h56a16 16 0 0 1 16 16v20a16 16 0 0 1-16 16H38L20 74l3-16h-5A16 16 0 0 1 2 42V22A16 16 0 0 1 18 6z" fill="url(#conversa-frente)" />
+      <circle cx="28" cy="32" r="6" fill="#fff" />
+      <circle cx="46" cy="32" r="6" fill="#fff" />
+      <circle cx="64" cy="32" r="6" fill="#fff" />
+    </svg>
+  )
+}
+
+/** Calendário com relógio (nenhuma data ou lembrete). */
+export function IlustracaoCalendarioRelogio({ tamanho = 100 }: { tamanho?: number }) {
+  return (
+    <svg width={tamanho} height={tamanho * 0.9} viewBox="0 0 100 90" aria-hidden="true" fill="none" stroke="#7f9cc9" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="6" y="12" width="66" height="62" rx="8" fill="#dfe9f8" />
+      <path d="M6 28h66" />
+      <path d="M22 5v14M56 5v14" />
+      <path d="M18 40h6M32 40h6M46 40h6M18 52h6M32 52h6M18 64h6" />
+      <circle cx="72" cy="64" r="20" fill="#fff" />
+      <path d="M72 54v11l7 5" />
     </svg>
   )
 }

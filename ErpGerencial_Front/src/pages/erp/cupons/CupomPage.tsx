@@ -1,3 +1,4 @@
+import { primeiroNome } from '../../../utils/nomes'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { avisarSalvo } from '../../../components/aviso-salvo/avisarSalvo'
@@ -224,12 +225,12 @@ export default function CupomPage() {
         )}
 
         <div className="cupom-detalhe-grade">
-          {/* Imprimir: só o cupom fiscal (impressora térmica, papel de 58 mm) */}
+          {/* Imprimir: só o recibo (impressora térmica, papel de 58 mm) */}
           <section className="cupom-imprimir" aria-label="Imprimir">
             <h2 className="detalhe-titulo">Imprimir</h2>
             <button type="button" className="pagina-botao cupom-botao-imprimir" onClick={imprimir} disabled={imprimindo}>
               <span aria-hidden="true">🖨️</span>
-              Imprimir cupom fiscal
+              Imprimir recibo
             </button>
 
             {/* PDF do cupom: baixar no computador ou mandar para o cliente pelo WhatsApp da loja */}
@@ -305,7 +306,7 @@ export default function CupomPage() {
               )}
               <div>
                 <dt>Vendedor</dt>
-                <dd>{cupom.vendedorNome ?? cupom.emitidoPor}</dd>
+                <dd>{primeiroNome(cupom.vendedorNome ?? cupom.emitidoPor)}</dd>
               </div>
             </dl>
 

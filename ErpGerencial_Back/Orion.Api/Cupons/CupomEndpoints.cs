@@ -346,7 +346,7 @@ public static class CupomEndpoints
         }
         else
         {
-            if (req.Tipo is not ("cupom" or "nota")) return Erro("tipo", "Escolha cupom fiscal ou nota fiscal");
+            if (req.Tipo is not ("cupom" or "nota")) return Erro("tipo", "Escolha cupom ou nota fiscal");
             if (numero.Length > 30) return Erro("numero", "Máximo de 30 letras");
             cupom.NotaTipo = req.Tipo;
             cupom.NotaNumero = numero;

@@ -423,12 +423,30 @@
   align-items: start;
 }
 
-/* Base: endereço à esquerda e o calendário (maior) no canto direito */
-.ficha-base {
+/*
+  Meio da ficha: à esquerda os aparelhos e, embaixo, o endereço com o horário do envio (embaixo do Valor);
+  à direita, da altura de tudo isso, o calendário.
+*/
+.ficha-meio {
   display: grid;
-  grid-template-columns: minmax(0, 5.7fr) minmax(0, 6.3fr);
-  gap: 0.75rem 1rem;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 3fr) minmax(250px, 1.05fr);
+  gap: 0.75rem 1.1rem;
+  align-items: start;
+}
+
+.ficha-meio-esquerda {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ficha-gap);
+}
+
+/* Endereço (3/4, embaixo de Item, Marca e Modelo) e o horário (1/4, embaixo do Valor) */
+.ficha-meio-baixo {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
 }
 
 /* ---------- Foto do cliente: o quadro abre a janela "Tirar foto" / "Fazer upload" ---------- */
@@ -642,180 +660,29 @@
 /* ---------- Calendário do envio automático (canto inferior direito) ---------- */
 
 .ficha-envio {
-  display: flex;
-  flex-direction: column;
-  background: #f5f9fb;
+  min-width: 0;
 }
 
-.ficha-envio .ficha-topico {
-  margin-top: 0;
-}
-
-/* Calendário à esquerda; horário, datas agendadas e o botão de cancelar à direita */
-.ficha-envio-corpo {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 0.6rem;
-  padding: 0.35rem 0.6rem 0.45rem;
-}
-
-/* Visual de folhinha de parede: folha branca, mês e ano em vermelho, números grandes, domingos e feriados em vermelho */
+/* Calendário do cliente: a folhinha (components/folhinha) e, embaixo, o quadro pautado dos lembretes */
 .calendario {
   --folhinha-vermelho: #d4141c;
   --folhinha-linha: #22303a;
   --folhinha-verde: #13893f;
-  --folhinha-azul: #1559b8;
+  --folhinha-azul: #0d4fae;
   display: flex;
   flex-direction: column;
-  gap: clamp(0.15rem, 0.4vh, 0.3rem);
-  padding: clamp(0.3rem, 0.6vh, 0.5rem);
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(15, 45, 70, 0.14);
+  gap: 0.35rem;
 }
 
 .calendario:focus {
   outline: none;
 }
 
-.calendario-topo {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.calendario-titulo {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: clamp(1.05rem, 2.3vh, 1.45rem);
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--folhinha-vermelho);
-}
-
-.calendario-mes {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.calendario-ano {
-  font-variant-numeric: tabular-nums;
-}
-
-.calendario-topo button {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: clamp(22px, 3vh, 30px);
-  padding: 0;
-  border: none;
-  border-radius: 2px;
-  background: transparent;
-  color: var(--folhinha-vermelho);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.calendario-topo button:hover:not(:disabled) {
-  background: #fbe3e4;
-}
-
-.calendario-topo button:disabled {
-  cursor: default;
-  opacity: 0.25;
-}
-
-/* Grade com linhas finas: o fundo escuro aparece entre as células */
-.calendario-grade {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
-  padding: 1px;
-  background: var(--folhinha-linha);
-}
-
-.calendario-semana {
-  padding: 0.1rem 0;
-  background: #fff;
-  font-size: clamp(0.62rem, 1.15vh, 0.72rem);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-align: center;
-  color: var(--folhinha-linha);
-}
-
-.calendario-semana.domingo {
-  color: var(--folhinha-vermelho);
-}
-
-.calendario-vazio {
-  background: #fff;
-}
-
-.calendario-dia {
-  height: clamp(24px, calc(5vh - 9px), 42px);
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: #fff;
-  font: inherit;
-  font-size: clamp(1rem, 2.1vh, 1.35rem);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: #111;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.calendario-dia.vermelho {
-  color: var(--folhinha-vermelho);
-}
-
-.calendario-dia:hover:not(:disabled) {
-  background: var(--azul-claro);
-}
-
-/* Dias que já passaram: apagados, como riscados da folhinha */
-.calendario-dia:disabled {
-  color: #b9c0c4;
-  cursor: default;
-}
-
-.calendario-dia.vermelho:disabled {
-  color: #ecaeb0;
-}
-
-.calendario-dia.hoje {
-  box-shadow: inset 0 0 0 2px var(--azul);
-}
-
-/* Envio da mensagem automática: número verde; o próximo envio (escolhido) com fundo verde-claro */
-.calendario-dia.verde {
-  color: var(--folhinha-verde);
-}
-
-.calendario-dia.escolhido {
-  background: #d8f1e0;
-}
-
-/* Dia com lembrete: número azul */
-.calendario-dia.azul {
-  color: var(--folhinha-azul);
-}
-
 /* Quadro pautado com os feriados do mês (como o "Lembrete" da folhinha) */
 .calendario-feriados {
   padding: 0.15rem 0.5rem 0.3rem;
+  border-radius: 8px;
+  background: #fff;
   box-shadow: inset 0 0 0 1px var(--folhinha-linha);
 }
 
@@ -849,8 +716,9 @@
   color: var(--folhinha-vermelho);
 }
 
+/* Lembrete do cliente: laranja (como na legenda do calendário) */
 .calendario-feriados li.lembrete {
-  color: var(--folhinha-azul);
+  color: #c96a08;
 }
 
 .calendario-feriados li.envio {
@@ -1009,7 +877,7 @@
   margin-top: 0.75rem;
 }
 
-.calendario.com-erro .calendario-grade {
+.calendario.com-erro .folhinha {
   outline: 2px solid var(--erro);
 }
 
@@ -1058,17 +926,17 @@
   opacity: 0.6;
 }
 
-/* Tablets e celulares: a base em uma coluna (calendário embaixo do endereço) */
+/* Tablets e celulares: o calendário embaixo dos aparelhos e do endereço */
 @media (max-width: 900px) {
-  .ficha-base {
+  .ficha-meio {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Celular: a foto em cima dos dados; o calendário em cima do horário */
+/* Celular: a foto em cima dos dados; o horário embaixo do endereço */
 @media (max-width: 600px) {
   .ficha-topo,
-  .ficha-envio-corpo {
+  .ficha-meio-baixo {
     grid-template-columns: minmax(0, 1fr);
   }
 

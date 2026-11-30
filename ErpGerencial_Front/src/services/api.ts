@@ -19,6 +19,8 @@ export type Usuario = {
   permissoes: string[]
   ativo: boolean
   criadoEm: string
+  /** Sobrenome (opcional, em Minha conta). */
+  sobrenome?: string | null
 }
 
 export type EmpresaResumo = { id: string; nome: string }
@@ -939,11 +941,12 @@ export type Conta = {
   empresa: string | null
   criadoEm: string
   exclusao: TipoExclusao
+  sobrenome: string | null
 }
 
 export const obterConta = (token: string) => requisicao<Conta>('GET', '/api/conta', { token })
 
-export const editarConta = (token: string, dados: { nome: string; telefone: string }) =>
+export const editarConta = (token: string, dados: { nome: string; sobrenome: string; telefone: string }) =>
   requisicao<Conta>('PUT', '/api/conta', { corpo: dados, token })
 
 export const trocarSenha = (token: string, dados: { senhaAtual: string; novaSenha: string }) =>
@@ -992,3 +995,35 @@ export function sair() {
     // nada a limpar
   }
 }
+
+// ---------- Contas pessoais e Calendário (de cada pessoa) ----------
+
+/** Linha da tabela: data ("2026-12-14"), descrição, valor e valor total (R$, opcionais; os dois digitados). */
+export type AgendaItem = { id?: string; data: string; descricao: string; valor: number | null; valorTotal: number | null }
+
+export type Agenda = { itens: AgendaItem[]; rascunho: string }
+
+export const obterAgenda = (token: string) => requisicao<Agenda>('GET', '/api/agenda', { token })
+
+/** Salva a tabela inteira (substitui a salva); linhas sem descrição e sem valores são ignoradas. */
+export const salvarAgendaItens = (token: string, itens: AgendaItem[]) =>
+  requisicao<AgendaItem[]>('PUT', '/api/agenda/itens', {
+    corpo: itens.map(({ data, descricao, valor, valorTotal }) => ({ data, descricao, valor, valorTotal })),
+    token,
+  })
+
+export const salvarRascunho = (token: string, texto: string) =>
+  requisicao<{ rascunho: string }>('PUT', '/api/agenda/rascunho', { corpo: { texto }, token })
+
+/** Lembrete marcado no calendário de um cliente (tela inicial, aba Lembretes). */
+export type LembreteCliente = { clienteId: string; cliente: string; data: string; texto: string }
+
+/** Lembretes dos clientes de hoje em diante (os 100 mais próximos). */
+export const listarLembretesClientes = (token: string) =>
+  requisicao<LembreteCliente[]>('GET', '/api/clientes/lembretes', { token })
+/** Dia em que sai uma mensagem programada para um cliente (verde no calendário). */
+export type EnvioProgramado = { clienteId: string; cliente: string; data: string }
+
+/** Dias das mensagens programadas entre "de" e "ate" ("2026-12-01"), no máximo 1 ano. */
+export const listarEnviosProgramados = (token: string, de: string, ate: string) =>
+  requisicao<EnvioProgramado[]>('GET', `/api/clientes/envios-programados?de=${de}&ate=${ate}`, { token })

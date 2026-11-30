@@ -117,7 +117,7 @@ export default function RecuperarSenhaPage() {
     <main className="tela-dividida login">
       <aside className="tela-painel">
         <Link to="/" className="tela-logo-link" aria-label="Órion — voltar ao início">
-          <img src="/imgs/logo-orion.png" alt="Órion" className="tela-logo" />
+          <img src="/imgs/orion-logo.png" alt="Órion" className="tela-logo" />
         </Link>
         <h1 className="tela-titulo">Esqueceu a senha?</h1>
         <p className="tela-texto">Sem problema: mandamos um código para o seu e-mail e você cria uma senha nova.</p>

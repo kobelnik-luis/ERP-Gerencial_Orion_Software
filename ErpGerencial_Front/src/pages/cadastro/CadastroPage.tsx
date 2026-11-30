@@ -142,7 +142,7 @@ export default function CadastroPage() {
     <main className="tela-dividida cadastro">
       <aside className="tela-painel">
         <Link to="/" className="tela-logo-link" aria-label="Órion — voltar ao início">
-          <img src="/imgs/logo-orion.png" alt="Órion" className="tela-logo" />
+          <img src="/imgs/orion-logo.png" alt="Órion" className="tela-logo" />
         </Link>
         <h1 className="tela-titulo">Crie sua conta</h1>
         <p className="tela-texto">Comece hoje a organizar seus produtos e clientes em um só lugar.</p>

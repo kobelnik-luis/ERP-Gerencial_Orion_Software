@@ -24,6 +24,52 @@ namespace Orion.Api.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Orion.Api.Data.AgendaItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("descricao");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordem");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.Property<decimal?>("Valor")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("valor");
+
+                    b.Property<decimal?>("ValorTotal")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("valor_total");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Data");
+
+                    b.ToTable("agenda_itens", (string)null);
+                });
+
             modelBuilder.Entity("Orion.Api.Data.Cliente", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1228,10 +1274,20 @@ namespace Orion.Api.Migrations
                         .HasColumnType("text[]")
                         .HasColumnName("permissoes");
 
+                    b.Property<string>("Rascunho")
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
+                        .HasColumnName("rascunho");
+
                     b.Property<string>("SenhaHash")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("senha_hash");
+
+                    b.Property<string>("Sobrenome")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("sobrenome");
 
                     b.Property<string>("Telefone")
                         .HasMaxLength(11)
@@ -1246,6 +1302,17 @@ namespace Orion.Api.Migrations
                     b.HasIndex("EmpresaId");
 
                     b.ToTable("usuarios", (string)null);
+                });
+
+            modelBuilder.Entity("Orion.Api.Data.AgendaItem", b =>
+                {
+                    b.HasOne("Orion.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("Orion.Api.Data.Cliente", b =>

@@ -23,6 +23,7 @@ import CupomPage from './pages/erp/cupons/CupomPage'
 import OrcamentosPage from './pages/erp/orcamentos/OrcamentosPage'
 import OrcamentoFormPage from './pages/erp/orcamentos/OrcamentoFormPage'
 import FinanceiroPage from './pages/erp/financeiro/FinanceiroPage'
+import ContasPessoaisPage from './pages/erp/contas/ContasPessoaisPage'
 import HistoricoPage from './pages/erp/historico/HistoricoPage'
 import HistoricoClientePage from './pages/erp/historico/HistoricoClientePage'
 import MovimentacoesPage from './pages/erp/produtos/MovimentacoesPage'
@@ -67,6 +68,7 @@ export default function App() {
           <Route path="orcamento/novo" element={<OrcamentoFormPage />} />
           <Route path="orcamento/:id" element={<OrcamentoFormPage />} />
           <Route path="financeiro" element={<FinanceiroPage />} />
+          <Route path="contas-pessoais" element={<ContasPessoaisPage />} />
           <Route path="ordem-servico" element={<HistoricoPage />} />
           <Route path="ordem-servico/:id" element={<HistoricoClientePage />} />
           {/* O painel de vendas fica no Financeiro */}

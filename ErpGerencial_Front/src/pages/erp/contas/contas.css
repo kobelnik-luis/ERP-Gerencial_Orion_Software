@@ -1,0 +1,274 @@
+/*
+  Contas pessoais e Calendário (compacto: metade do tamanho de antes):
+  ┌──────────────────────────────┬──────────────┐
+  │ folhinha                     │ calculadora  │
+  │ Lembretes: Datas | Descrição │ Rascunho     │
+  │ | Valor | Valor total; Total │ (pautado)    │
+  └──────────────────────────────┴──────────────┘
+*/
+.contas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(200px, 0.7fr);
+  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+  width: min(860px, 100% - 2 * var(--erp-lado));
+  margin: clamp(0.5rem, 1.5vh, 1rem) auto clamp(1rem, 3vh, 1.75rem);
+}
+
+.contas-esquerda,
+.contas-direita {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.6rem, 1.4vh, 0.9rem);
+}
+
+.contas-direita {
+  align-items: center;
+}
+
+/* Folhinha da página: metade do tamanho que tinha */
+.contas .folhinha.grande {
+  font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+}
+
+/* Descrição embaixo do número: um pouco maior que no cadastro do cliente, para dar para ler */
+.contas .folhinha-legenda {
+  font-size: 0.42em;
+}
+
+/* Todos os dias da mesma altura, com ou sem descrição embaixo */
+.contas .folhinha-dia {
+  height: 2.05em;
+}
+
+.contas .folhinha-duplo {
+  height: calc(2.05em * 1.45);
+}
+
+/* Calculadora compacta */
+.contas .calculadora {
+  max-width: 220px;
+  gap: 0.5rem;
+  padding: 0.6rem 0.6rem 0.7rem;
+  border-radius: 12px;
+}
+
+.contas .calc-numero {
+  font-size: 1.35rem;
+}
+
+.contas .calc-indicadores {
+  min-height: 0.7rem;
+  font-size: 0.65rem;
+}
+
+.contas .calc-teclas {
+  gap: 0.3rem;
+}
+
+.contas .calc-tecla {
+  min-height: 30px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.contas .calc-tecla.memoria,
+.contas .calc-tecla.limpar {
+  min-height: 24px;
+  font-size: 0.68rem;
+}
+
+.contas .calc-tecla.operacao {
+  font-size: 1rem;
+}
+
+.contas .calc-tecla.mais {
+  font-size: 1.15rem;
+}
+
+/* ---------- Tabela ---------- */
+.contas-tabela-area,
+.contas-rascunho {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.contas-tabela-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.contas-tabela-topo h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #1d3c6e;
+}
+
+.contas-situacao {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.contas-situacao.salvo {
+  color: #1e7a42;
+}
+
+.contas-situacao.erro {
+  color: var(--erro);
+}
+
+.contas-tabela-rolagem {
+  overflow-x: auto;
+  border-radius: 5px;
+  box-shadow: 0 1px 5px rgba(15, 45, 70, 0.12);
+}
+
+.contas-tabela {
+  width: 100%;
+  min-width: 420px;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 0.8rem;
+}
+
+.contas-tabela th,
+.contas-tabela td {
+  padding: 0;
+  border: 1px solid #b8c4cc;
+  height: 1.65rem;
+  vertical-align: middle;
+}
+
+.contas-tabela thead th {
+  padding: 0.2rem 0.45rem;
+  background: #c9dcf2;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1d3c6e;
+}
+
+.contas-tabela .col-data {
+  width: 7.6rem;
+}
+
+.contas-tabela .col-valor {
+  width: 6.4rem;
+  text-align: right;
+}
+
+.contas-tabela input {
+  width: 100%;
+  height: 100%;
+  min-height: 1.65rem;
+  padding: 0 0.45rem;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: var(--texto);
+}
+
+.contas-tabela .col-valor input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.contas-tabela input:focus {
+  outline: 2px solid #1565d8;
+  outline-offset: -2px;
+  background: #f3f8ff;
+}
+
+/* Data: clicar em qualquer parte abre o seletor */
+.contas-tabela input[type='date'] {
+  padding-inline: 0.3rem;
+  font-weight: 700;
+  color: #c4170f;
+  cursor: pointer;
+}
+
+/* Linhas vazias: a data aparece clarinha até ser escolhida */
+.contas-tabela tr.vazia input[type='date'] {
+  font-weight: 400;
+  color: #b3bcc2;
+}
+
+/* Linha do dia clicado no calendário: um azul bem claro */
+.contas-tabela tr.do-dia td {
+  background: #eef5ff;
+}
+
+/* Total: só as duas últimas células têm borda (como no desenho) */
+.contas-tabela tfoot td,
+.contas-tabela tfoot th {
+  border: none;
+}
+
+.contas-tabela tfoot th,
+.contas-tabela tfoot .contas-total {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid #b8c4cc;
+}
+
+.contas-tabela tfoot th {
+  background: #c9dcf2;
+  font-weight: 800;
+  color: #1d3c6e;
+}
+
+.contas-total {
+  font-size: 0.88rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+/* ---------- Rascunho: bloco de notas pautado ---------- */
+.contas-rascunho {
+  max-width: 260px;
+}
+
+.contas-rascunho h2 {
+  letter-spacing: 0.08em;
+}
+
+.contas-rascunho textarea {
+  width: 100%;
+  min-height: 13.2rem;
+  padding: 0 0.5rem;
+  border: none;
+  border-radius: 5px;
+  /* Linhas da pauta: uma a cada 1,65rem, alinhadas com o texto (rolam junto com ele) */
+  background: repeating-linear-gradient(#fff 0, #fff calc(1.65rem - 1px), #b8c4cc calc(1.65rem - 1px), #b8c4cc 1.65rem);
+  background-attachment: local;
+  background-color: #fff;
+  box-shadow: 0 1px 5px rgba(15, 45, 70, 0.12);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.65rem;
+  color: var(--texto);
+  resize: vertical;
+}
+
+.contas-rascunho textarea:focus {
+  outline: 2px solid #1565d8;
+  outline-offset: 1px;
+}
+
+/* ---------- Telas menores: uma coluna ---------- */
+@media (max-width: 760px) {
+  .contas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contas-rascunho {
+    max-width: none;
+  }
+}

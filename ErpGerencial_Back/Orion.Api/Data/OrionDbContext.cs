@@ -11,6 +11,7 @@ public class OrionDbContext(DbContextOptions<OrionDbContext> options) : DbContex
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<ClienteFoto> ClienteFotos => Set<ClienteFoto>();
     public DbSet<ClienteLembrete> ClienteLembretes => Set<ClienteLembrete>();
+    public DbSet<AgendaItem> AgendaItens => Set<AgendaItem>();
     public DbSet<EnvioWhatsapp> EnviosWhatsapp => Set<EnvioWhatsapp>();
     public DbSet<MensagemImagem> MensagemImagens => Set<MensagemImagem>();
     public DbSet<CodigoLogin> CodigosLogin => Set<CodigoLogin>();
@@ -30,6 +31,8 @@ public class OrionDbContext(DbContextOptions<OrionDbContext> options) : DbContex
             e.ToTable("usuarios");
             e.Property(u => u.Id).HasColumnName("id");
             e.Property(u => u.Nome).HasColumnName("nome").HasMaxLength(120);
+            e.Property(u => u.Sobrenome).HasColumnName("sobrenome").HasMaxLength(120);
+            e.Property(u => u.Rascunho).HasColumnName("rascunho").HasMaxLength(5000);
             e.Property(u => u.Email).HasColumnName("email").HasMaxLength(254);
             e.Property(u => u.Telefone).HasColumnName("telefone").HasMaxLength(11);
             e.Property(u => u.SenhaHash).HasColumnName("senha_hash");
@@ -181,6 +184,22 @@ public class OrionDbContext(DbContextOptions<OrionDbContext> options) : DbContex
             e.HasIndex(l => new { l.ClienteId, l.Data });
             // Excluir o cliente apaga os lembretes dele.
             e.HasOne(l => l.Cliente).WithMany().HasForeignKey(l => l.ClienteId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AgendaItem>(e =>
+        {
+            e.ToTable("agenda_itens");
+            e.Property(a => a.Id).HasColumnName("id");
+            e.Property(a => a.UsuarioId).HasColumnName("usuario_id");
+            e.Property(a => a.Data).HasColumnName("data");
+            e.Property(a => a.Descricao).HasColumnName("descricao").HasMaxLength(200);
+            e.Property(a => a.Valor).HasColumnName("valor").HasPrecision(14, 2);
+            e.Property(a => a.ValorTotal).HasColumnName("valor_total").HasPrecision(14, 2);
+            e.Property(a => a.Ordem).HasColumnName("ordem");
+            e.Property(a => a.CriadoEm).HasColumnName("criado_em");
+            e.HasIndex(a => new { a.UsuarioId, a.Data });
+            // Excluir o usuário apaga a agenda dele.
+            e.HasOne(a => a.Usuario).WithMany().HasForeignKey(a => a.UsuarioId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<MensagemImagem>(e =>

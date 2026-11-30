@@ -37,8 +37,9 @@ public static class SistemaEndpoints
             return Results.Ok(new { desligando = true });
         });
 
-        // "Sair e fechar o Órion" (botão Sair no computador da loja): roda o mesmo "Parar Órion" da pasta do programa,
-        // que faz a última cópia, fecha o Órion, o WhatsApp e desliga o banco. Os dados ficam salvos.
+        // Botão Sair no computador da loja: roda o mesmo "Parar Órion" da pasta do programa, que faz a última cópia,
+        // fecha o Órion, o WhatsApp e desliga o banco (os dados ficam salvos) e marca no Agendador de Tarefas do
+        // Windows a hora da próxima mensagem programada: o Órion liga escondido nessa hora, envia e fecha de novo.
         app.MapGet("/api/sistema/fechar", [Authorize] (HttpContext contexto, IConfiguration config) =>
             Results.Ok(new { podeFechar = ScriptParar(contexto, config) is not null }));
 

@@ -4,6 +4,8 @@ import {
   IconeCarteira,
   IconeClientes,
   IconeCracha,
+  IconeCalendario,
+  IconeDocumento,
   IconeLoja,
   IconeOrcamento,
   IconeOrdemServico,
@@ -22,6 +24,7 @@ import {
   IlustracaoUsuarios,
 } from '../../components/icones/Ilustracoes'
 import type { Usuario } from '../../services/api'
+import { EMISSOR_GOV } from './cupons/dadosNotaGov'
 
 /**
  * Quem acessa o módulo:
@@ -49,10 +52,10 @@ export type Modulo = {
   /** Versão ainda mais curta, para celulares estreitos. */
   rotuloCurto?: string
   /**
-   * Botão pequeno logo acima do botão grande, na tela inicial (para quem tem a permissão):
-   * o cadastro (com "+") ou, com Icone, a lista do módulo.
+   * Botão pequeno logo acima do botão grande, na tela inicial (para quem tem a permissão; sem permissão: todos
+   * que veem o módulo): o cadastro (com "+") ou, com Icone, outra página. externo: abre um site numa aba nova.
    */
-  cadastro?: { rotulo: string; para: string; permissao: string; Icone?: Desenho }
+  cadastro?: { rotulo: string; para: string; permissao?: string; Icone?: Desenho; externo?: boolean }
   acesso: Acesso
   /** Para onde o botão grande leva, quando não é /app/<id> (ex.: Cupons abre direto o cupom novo). */
   entrada?: string
@@ -89,6 +92,8 @@ export const MODULOS_PRINCIPAIS: Modulo[] = [
     descricao: 'Todas as vendas, com o resumo e o painel.',
     Icone: IconeCarteira,
     Ilustracao: IlustracaoFinanceiro,
+    // Calendário, calculadora, tabela de contas e rascunho de cada pessoa
+    cadastro: { rotulo: 'Contas pessoais e Calendário', para: '/app/contas-pessoais', Icone: IconeCalendario },
     acesso: 'permissao',
   },
   // Cupons e orçamentos: o administrador e o funcionário liberado para emitir cupons
@@ -124,6 +129,8 @@ export const MODULOS_PRINCIPAIS: Modulo[] = [
     descricao: 'Tudo o que foi vendido e enviado a cada cliente.',
     Icone: IconeOrdemServico,
     Ilustracao: IlustracaoOrdemServico,
+    // A nota fiscal do MEI é emitida no site do governo (gov.br), numa aba nova
+    cadastro: { rotulo: 'Emitir nota fiscal', para: EMISSOR_GOV, permissao: 'cupom-fiscal', Icone: IconeDocumento, externo: true },
     acesso: 'permissao',
   },
 ]

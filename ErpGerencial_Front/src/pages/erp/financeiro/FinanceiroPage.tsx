@@ -1,3 +1,4 @@
+import { primeiroNome } from '../../../utils/nomes'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Aviso } from '../../../components/formulario/FaixaAviso'
@@ -134,7 +135,7 @@ async function baixarPlanilha(token: string, filtros: FiltrosVendas, situacao: s
         c.clienteDocumento ?? '',
         c.itens.map((i) => `${formatarQuantidade(i.quantidade)} x ${i.descricao}`).join(' | ') || (c.referente ?? ''),
         rotuloPagamento(c.formaPagamento) + (c.formaPagamento2 ? ` + ${rotuloPagamento(c.formaPagamento2)}` : ''),
-        c.vendedorNome ?? c.emitidoPor,
+        primeiroNome(c.vendedorNome ?? c.emitidoPor),
         c.desconto.toFixed(2).replace('.', ','),
         c.total.toFixed(2).replace('.', ','),
         c.canceladoEm ? 'Cancelado' : 'Emitido',

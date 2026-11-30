@@ -5,6 +5,12 @@ public class Usuario
     public Guid Id { get; set; } = Guid.CreateVersion7();
     public required string Nome { get; set; }
 
+    /// <summary>Sobrenome (opcional, em Minha conta). Nos recibos aparece só o primeiro nome.</summary>
+    public string? Sobrenome { get; set; }
+
+    /// <summary>Bloco de notas "Rascunho" da página Contas pessoais e Calendário (de cada pessoa).</summary>
+    public string? Rascunho { get; set; }
+
     /// <summary>Sempre salvo em minúsculas e sem espaços nas pontas. Um e-mail = uma conta.</summary>
     public required string Email { get; set; }
 

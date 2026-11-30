@@ -42,7 +42,7 @@
 }
 
 .tela-logo {
-  width: clamp(150px, min(17vw, 30vh), 260px);
+  width: clamp(200px, min(23vw, 38vh), 340px);
   height: auto;
 }
 

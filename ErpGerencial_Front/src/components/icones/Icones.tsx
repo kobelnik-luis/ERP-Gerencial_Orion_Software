@@ -275,3 +275,64 @@ export function IconeOrcamento({ tamanho = 24 }: IconeProps) {
     </svg>
   )
 }
+
+/** Prédio público com colunas (Emitir nota fiscal, no site do governo). */
+export function IconeGoverno({ tamanho = 24 }: IconeProps) {
+  return (
+    <svg {...base(tamanho)}>
+      <path d="M3 9.5 12 4l9 5.5" />
+      <line x1="4" y1="20" x2="20" y2="20" />
+      <line x1="6" y1="11" x2="6" y2="17" />
+      <line x1="10" y1="11" x2="10" y2="17" />
+      <line x1="14" y1="11" x2="14" y2="17" />
+      <line x1="18" y1="11" x2="18" y2="17" />
+    </svg>
+  )
+}
+
+/** Folha de calendário (Contas pessoais e Calendário). */
+export function IconeCalendario({ tamanho = 24 }: IconeProps) {
+  return (
+    <svg {...base(tamanho)}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <line x1="3.5" y1="10" x2="20.5" y2="10" />
+      <line x1="8" y1="3" x2="8" y2="7" />
+      <line x1="16" y1="3" x2="16" y2="7" />
+      <path d="M8 14h2M14 14h2M8 17h2" />
+    </svg>
+  )
+}
+
+/** Folha com linhas (Emitir nota fiscal). */
+export function IconeDocumento({ tamanho = 24 }: IconeProps) {
+  return (
+    <svg {...base(tamanho)}>
+      <path d="M6 2.5h8.5L19 7v14.5H6z" />
+      <path d="M14.5 2.5V7H19" />
+      <line x1="9" y1="11" x2="16" y2="11" />
+      <line x1="9" y1="14.5" x2="16" y2="14.5" />
+      <line x1="9" y1="18" x2="13.5" y2="18" />
+    </svg>
+  )
+}
+
+/** Avião de papel (mensagens enviadas). */
+export function IconeAviaoPapel({ tamanho = 24 }: IconeProps) {
+  return (
+    <svg {...base(tamanho)}>
+      <path d="M21.5 2.5 2.5 10l7 3 3 7z" />
+      <path d="M21.5 2.5 9.5 13" />
+    </svg>
+  )
+}
+
+/** Gráfico de barras (Datas). */
+export function IconeGrafico({ tamanho = 24 }: IconeProps) {
+  return (
+    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="3" y="13" width="4.5" height="8" rx="1" />
+      <rect x="9.75" y="8" width="4.5" height="13" rx="1" />
+      <rect x="16.5" y="3" width="4.5" height="18" rx="1" />
+    </svg>
+  )
+}

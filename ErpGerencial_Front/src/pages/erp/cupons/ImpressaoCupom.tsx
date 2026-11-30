@@ -1,3 +1,4 @@
+import { primeiroNome } from '../../../utils/nomes'
 import { rotuloPagamento, type Cupom } from '../../../services/api'
 import { formatarDocumento, formatarMoeda, formatarQuantidade, formatarTelefone } from '../../../utils/validacao'
 import { numeroCupom } from './numero'
@@ -30,7 +31,7 @@ export function CupomTermico({ cupom, logoUrl }: { cupom: Cupom; logoUrl?: strin
       </header>
 
       <hr />
-      <p className="ct-centro ct-titulo">CUPOM FISCAL</p>
+      <p className="ct-centro ct-titulo">RECIBO</p>
       <p className="ct-linha">
         <span>Nº {numeroCupom(cupom.numero)}</span>
         <span>{dataHora(cupom.emitidoEm)}</span>
@@ -123,7 +124,7 @@ export function CupomTermico({ cupom, logoUrl }: { cupom: Cupom; logoUrl?: strin
       {cupom.observacao && <p>Obs.: {cupom.observacao}</p>}
 
       <hr />
-      <p>Vendedor: {cupom.vendedorNome ?? cupom.emitidoPor}</p>
+      <p>Vendedor: {primeiroNome(cupom.vendedorNome ?? cupom.emitidoPor)}</p>
       {cupom.canceladoEm && (
         <p>
           Cancelado em {dataHora(cupom.canceladoEm)}: {cupom.motivoCancelamento}

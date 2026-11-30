@@ -1,0 +1,121 @@
+/* Calculadora de mesa: corpo cinza-claro, visor verde de cristal líquido e teclas grandes */
+.calculadora {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 340px;
+  padding: 1rem 1rem 1.1rem;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #eef1f3 0%, #cfd6db 100%);
+  box-shadow:
+    0 6px 18px rgba(20, 35, 45, 0.18),
+    inset 0 1px 0 #fff;
+}
+
+.calculadora:focus-visible {
+  outline: 3px solid #1565d8;
+  outline-offset: 3px;
+}
+
+.calc-visor {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.35rem 0.7rem 0.45rem;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #b9c6a5 0%, #a7b593 100%);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  color: #1d2418;
+}
+
+.calc-indicadores {
+  display: flex;
+  gap: 0.5rem;
+  min-height: 1rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.calc-numero {
+  overflow: hidden;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.calc-teclas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.calc-tecla {
+  min-height: 46px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #6d7a83 0%, #4f5b63 100%);
+  box-shadow: 0 2px 0 #36404a;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    transform 0.1s ease;
+}
+
+.calc-tecla:hover {
+  filter: brightness(1.1);
+}
+
+.calc-tecla:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.calc-tecla.memoria {
+  min-height: 34px;
+  background: linear-gradient(180deg, #4a63b8 0%, #344a94 100%);
+  box-shadow: 0 2px 0 #263770;
+  font-size: 0.85rem;
+}
+
+.calc-tecla.limpar {
+  min-height: 34px;
+  background: linear-gradient(180deg, #5a7ccf 0%, #3d5fb0 100%);
+  box-shadow: 0 2px 0 #2c4787;
+  font-size: 0.9rem;
+}
+
+/* C sozinho na primeira linha, na largura toda */
+.calc-tecla.inteiro {
+  grid-column: 1 / -1;
+}
+
+.calc-tecla.limpar.forte {
+  background: linear-gradient(180deg, #e2525a 0%, #bf2f37 100%);
+  box-shadow: 0 2px 0 #8f1f25;
+}
+
+.calc-tecla.operacao {
+  background: linear-gradient(180deg, #3e5bb0 0%, #2b4590 100%);
+  box-shadow: 0 2px 0 #1f3369;
+  font-size: 1.35rem;
+}
+
+/* "+" alto, ocupando duas linhas (como na calculadora de mesa) */
+.calc-tecla.mais {
+  grid-row: span 2;
+  font-size: 1.6rem;
+}
+
+.calc-tecla.igual {
+  grid-column: 5;
+  grid-row: 5;
+}
