@@ -4,14 +4,12 @@ import Folhinha, { hojeIso, MESES, type Marca } from '../../../components/folhin
 import { IlustracaoCalendario } from '../../../components/icones/Ilustracoes'
 import { useSessaoExpirada } from '../../../hooks/useSessaoExpirada'
 import {
-  listarEnviosProgramados,
   listarLembretesClientes,
   mensagemDe,
   obterAgenda,
   salvarAgendaItens,
   salvarRascunho,
   type AgendaItem,
-  type EnvioProgramado,
   type LembreteCliente,
 } from '../../../services/api'
 import { formatarMoeda, mascaraMoeda, moedaParaNumero } from '../../../utils/validacao'
@@ -88,10 +86,9 @@ export default function ContasPessoaisPage() {
   const [situacao, setSituacao] = useState<Situacao>('salvo')
   const [situacaoRascunho, setSituacaoRascunho] = useState<Situacao>('salvo')
   const mexeu = useRef({ linhas: false, rascunho: false })
-  // Do cadastro de clientes (quem pode ver clientes): lembretes (laranja) e mensagens programadas do mês (verde)
+  // Do cadastro de clientes (quem pode ver clientes): os lembretes deles (azul)
   const verClientes = podeAcessar(sessao.usuario, CLIENTES)
   const [lembretesClientes, setLembretesClientes] = useState<LembreteCliente[]>([])
-  const [envios, setEnvios] = useState<EnvioProgramado[]>([])
 
   useEffect(() => {
     let ativo = true
@@ -118,20 +115,6 @@ export default function ContasPessoaisPage() {
       ativo = false
     }
   }, [sessao.token, verClientes])
-
-  // Mensagens programadas do mês mostrado no calendário
-  useEffect(() => {
-    if (!verClientes) return
-    let ativo = true
-    const ultimo = new Date(visto.ano, visto.mes + 1, 0).getDate()
-    const mes = `${visto.ano}-${dois(visto.mes + 1)}`
-    listarEnviosProgramados(sessao.token, `${mes}-01`, `${mes}-${dois(ultimo)}`)
-      .then((l) => ativo && setEnvios(l))
-      .catch(() => {})
-    return () => {
-      ativo = false
-    }
-  }, [sessao.token, verClientes, visto.ano, visto.mes])
 
   // Salva a tabela sozinho, um instante depois de parar de digitar
   useEffect(() => {
@@ -170,14 +153,13 @@ export default function ContasPessoaisPage() {
     if (l.descricao.trim()) lista.push(l.descricao.trim())
     descricoes.set(l.data, lista)
   }
-  // Clientes por dia: lembretes (laranja) e mensagens programadas (verde), para as cores e a dica do dia
+  // Lembretes dos clientes por dia (azul), para a cor e a dica do dia
   const porDia = (lista: { data: string; texto: string }[]) => {
     const mapa = new Map<string, string[]>()
     for (const i of lista) mapa.set(i.data, [...(mapa.get(i.data) ?? []), i.texto])
     return mapa
   }
   const lembretesPorDia = porDia(lembretesClientes.map((l) => ({ data: l.data, texto: `${l.cliente}: ${l.texto}` })))
-  const enviosPorDia = porDia(envios.map((e) => ({ data: e.data, texto: e.cliente })))
 
   // Data de uma linha nova digitada sem escolher a data: o dia clicado no calendário (ou o 1º do mês mostrado)
   const dataNova = selecionado.startsWith(prefixo) ? selecionado : hoje.startsWith(prefixo) ? hoje : `${prefixo}01`
@@ -267,18 +249,9 @@ export default function ContasPessoaisPage() {
               selecionado={selecionado}
               legenda
               marcas={(d) =>
-                [enviosPorDia.has(d) && 'verde', lembretesPorDia.has(d) && 'laranja', descricoes.has(d) && 'amarelo'].filter(
-                  (m): m is Marca => !!m,
-                )
+                lembretesPorDia.has(d) || descricoes.has(d) ? (['azul'] as Marca[]) : []
               }
-              rotuloDia={(d) =>
-                [
-                  enviosPorDia.has(d) && `Mensagem programada para ${enviosPorDia.get(d)!.join(', ')}`,
-                  lembretesPorDia.has(d) && `Lembrete de cliente: ${lembretesPorDia.get(d)!.join('; ')}`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ') || null
-              }
+              rotuloDia={(d) => lembretesPorDia.has(d) && `Lembrete de cliente: ${lembretesPorDia.get(d)!.join('; ')}`}
               legendaDia={(d) => descricoes.get(d)?.join(' · ')}
               onDia={clicarDia}
             />

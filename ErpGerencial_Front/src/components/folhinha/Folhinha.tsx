@@ -17,20 +17,17 @@ const NOME_FASE_LONGO: Record<Fase, string> = {
 }
 
 /**
- * Cor de um dia marcado (fundo do dia; o número fica legível por cima):
- * verde = mensagem programada para cliente; laranja = lembrete de cliente; amarelo = lembrete da pessoa.
- * Vermelho (número) = sábado, domingo e feriado.
+ * Cor de um dia marcado (fundo do dia; o número fica legível por cima): azul = lembrete (da pessoa ou de um
+ * cliente, todos juntos). Vermelho (número) = sábado, domingo e feriado.
  */
-export type Marca = 'verde' | 'laranja' | 'amarelo'
+export type Marca = 'azul'
 
 /** Quando o dia tem mais de uma marca, o fundo fica com a primeira desta ordem e as outras viram pontinhos. */
-const ORDEM_MARCAS: Marca[] = ['verde', 'laranja', 'amarelo']
+const ORDEM_MARCAS: Marca[] = ['azul']
 
 const LEGENDA: { cor: Marca | 'vermelho'; texto: string }[] = [
-  { cor: 'laranja', texto: 'Lembretes dos clientes' },
-  { cor: 'amarelo', texto: 'Seus lembretes' },
+  { cor: 'azul', texto: 'Lembretes' },
   { cor: 'vermelho', texto: 'Fins de semana e feriados' },
-  { cor: 'verde', texto: 'Mensagens programadas' },
 ]
 
 const dois = (n: number) => String(n).padStart(2, '0')
@@ -80,7 +77,7 @@ type Props = {
   podeAvancar?: boolean
   /** Dia escolhido (fundo azul). */
   selecionado?: string
-  /** Marcas do dia (cores): verde, laranja e amarelo (ver Marca). */
+  /** Marcas do dia (cores): azul = lembrete (ver Marca). */
   marcas?: (dia: string) => Marca[]
   /** Texto a mais para o leitor de tela (ex.: "envio automático"). */
   rotuloDia?: (dia: string) => string | false | undefined | null

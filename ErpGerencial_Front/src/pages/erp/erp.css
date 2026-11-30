@@ -1495,7 +1495,7 @@
 
 .mensagens-hoje-lista li {
   display: grid;
-  grid-template-columns: auto 3.4rem minmax(0, 1fr) auto auto;
+  grid-template-columns: auto 3.4rem minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 0.75rem;
   padding: 0.4rem 0.5rem;
@@ -1591,7 +1591,7 @@
 
 @media (max-width: 560px) {
   .mensagens-hoje-lista li {
-    grid-template-columns: auto 3rem minmax(0, 1fr) auto;
+    grid-template-columns: auto 3rem minmax(0, 1fr) auto auto;
   }
 
   .mensagens-hoje-celular {
@@ -1969,7 +1969,7 @@
   color: #c4170f;
 }
 
-/* Bolinha com a cor da legenda do calendário: amarelo = seu lembrete; laranja = lembrete de cliente */
+/* Bolinha azul: a cor de "Lembretes" na legenda do calendário */
 .datas-lembretes-cor {
   flex-shrink: 0;
   width: 0.8rem;
@@ -1977,13 +1977,8 @@
   border-radius: 50%;
 }
 
-.datas-lembretes-cor.amarelo {
-  background: #ffd23f;
-  box-shadow: inset 0 0 0 1px #d1a800;
-}
-
-.datas-lembretes-cor.laranja {
-  background: #f08a1c;
+.datas-lembretes-cor.azul {
+  background: #1e6fd9;
 }
 
 .datas-lembretes-texto {
@@ -1993,4 +1988,71 @@
 .datas-lembretes-texto strong {
   white-space: nowrap;
   color: #0f47b3;
+}
+
+/* ---------- Caixinhas de excluir (tela inicial), no canto direito de cada card ---------- */
+.quadro-marcar {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0 0.15rem 0 0.4rem;
+  accent-color: #1550c4;
+  cursor: pointer;
+}
+
+/* Card marcado: fundo vermelho bem claro, para ver o que vai sair */
+.mensagens-hoje-lista li.marcado,
+.datas-lembretes-lista li.marcado .datas-lembretes-linha {
+  background: #fdecec !important;
+}
+
+.datas-lembretes-lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.datas-lembretes-lista li .datas-lembretes-linha {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Botão na faixa azul do quadro ("Excluir da tela", "Excluir"): branco, no canto direito */
+.quadro-topo-botao {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0.4rem 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 20, 70, 0.3);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0b3a94;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.quadro-topo-botao:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.quadro-topo-botao:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.quadro-topo-botao.perigo {
+  color: #c4171d;
+}
+
+.datas-lembretes-erro {
+  margin: 0 0 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  background: var(--erro-fundo);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--erro);
 }

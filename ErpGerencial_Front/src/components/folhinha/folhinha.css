@@ -9,9 +9,7 @@
   --folhinha-vermelho: #d4141c;
   --folhinha-verde: #13893f;
   --folhinha-texto: #121518;
-  --folhinha-cor-verde: #1f9d4c;
-  --folhinha-cor-laranja: #f08a1c;
-  --folhinha-cor-amarelo: #ffd23f;
+  --folhinha-cor-azul: #1e6fd9;
   display: flex;
   flex-direction: column;
   gap: 0.35em;
@@ -150,24 +148,12 @@
 
 /*
   Dias marcados: o fundo fica com a cor da marca (o número continua legível por cima).
-  Verde = mensagem programada; laranja = lembrete de cliente; amarelo = lembrete da pessoa.
+  Azul = lembrete (da pessoa ou de um cliente).
 */
-.folhinha-dia.fundo-verde,
-.folhinha-dia.fundo-verde:hover:not(:disabled) {
-  background: var(--folhinha-cor-verde);
+.folhinha-dia.fundo-azul,
+.folhinha-dia.fundo-azul:hover:not(:disabled) {
+  background: var(--folhinha-cor-azul);
   color: #fff;
-}
-
-.folhinha-dia.fundo-laranja,
-.folhinha-dia.fundo-laranja:hover:not(:disabled) {
-  background: var(--folhinha-cor-laranja);
-  color: #fff;
-}
-
-.folhinha-dia.fundo-amarelo,
-.folhinha-dia.fundo-amarelo:hover:not(:disabled) {
-  background: var(--folhinha-cor-amarelo);
-  color: #3a2c00;
 }
 
 /* Mais de uma marca no mesmo dia: as outras aparecem como pontinhos embaixo do número */
@@ -191,16 +177,8 @@
   box-shadow: 0 0 0 1px #fff;
 }
 
-.ponto-verde {
-  background: var(--folhinha-cor-verde);
-}
-
-.ponto-laranja {
-  background: var(--folhinha-cor-laranja);
-}
-
-.ponto-amarelo {
-  background: var(--folhinha-cor-amarelo);
+.ponto-azul {
+  background: var(--folhinha-cor-azul);
 }
 
 /* Descrição anotada no dia, bem pequena embaixo do número (cortada com "..." se não couber) */
@@ -355,16 +333,8 @@
   border-radius: 0.2em;
 }
 
-.folhinha-cor.verde {
-  background: var(--folhinha-cor-verde);
-}
-
-.folhinha-cor.laranja {
-  background: var(--folhinha-cor-laranja);
-}
-
-.folhinha-cor.amarelo {
-  background: var(--folhinha-cor-amarelo);
+.folhinha-cor.azul {
+  background: var(--folhinha-cor-azul);
 }
 
 .folhinha-cor.vermelho {

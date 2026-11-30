@@ -55,11 +55,8 @@ public record LembreteRequest(DateOnly Data, string? Texto);
 
 public record LembreteDto(Guid Id, DateOnly Data, string Texto);
 
-/// <summary>Lembrete de um cliente na lista da tela inicial (Datas e lembretes).</summary>
-public record LembreteClienteDto(Guid ClienteId, string Cliente, DateOnly Data, string Texto);
-
-/// <summary>Dia (horário de Brasília) em que sai uma mensagem programada para um cliente.</summary>
-public record EnvioProgramadoDto(Guid ClienteId, string Cliente, DateOnly Data);
+/// <summary>Lembrete de um cliente na lista da tela inicial (Datas e Lembretes); Id para excluir.</summary>
+public record LembreteClienteDto(Guid Id, Guid ClienteId, string Cliente, DateOnly Data, string Texto);
 
 /// <summary>Mensagem personalizada de um cliente (vazia: volta a usar a mensagem padrão da empresa).</summary>
 public record MensagemClienteRequest(string? Mensagem);
@@ -135,7 +132,7 @@ public static class ClienteEndpoints
         var grupo = app.MapGroup("/api/clientes").RequireAuthorization();
         grupo.MapGet("/", Listar);
         grupo.MapGet("/lembretes", ProximosLembretes);
-        grupo.MapGet("/envios-programados", EnviosProgramados);
+        grupo.MapDelete("/lembretes/{id:guid}", ExcluirLembrete);
         grupo.MapGet("/{id:guid}", Obter);
         grupo.MapPost("/", Criar);
         grupo.MapPut("/{id:guid}", Editar);
@@ -200,41 +197,20 @@ public static class ClienteEndpoints
             .Where(l => l.Cliente!.EmpresaId == usuario.EmpresaId && l.Data >= hoje)
             .OrderBy(l => l.Data).ThenBy(l => l.CriadoEm)
             .Take(100)
-            .Select(l => new LembreteClienteDto(l.ClienteId, l.Cliente!.Nome, l.Data, l.Texto))
+            .Select(l => new LembreteClienteDto(l.Id, l.ClienteId, l.Cliente!.Nome, l.Data, l.Texto))
             .ToListAsync();
         return Results.Ok(lista);
     }
 
-    /// <summary>
-    /// Dias em que saem as mensagens programadas (o próximo envio de cada cliente e os seguintes, pelo intervalo dele)
-    /// entre "de" e "ate" (no máximo 1 ano): marcados em verde no calendário de Contas pessoais.
-    /// </summary>
-    private static async Task<IResult> EnviosProgramados(ClaimsPrincipal user, OrionDbContext db, DateOnly de, DateOnly ate)
+    /// <summary>Exclui um lembrete de cliente (caixinha "excluir" do quadro Datas e Lembretes da tela inicial).</summary>
+    private static async Task<IResult> ExcluirLembrete(Guid id, ClaimsPrincipal user, OrionDbContext db)
     {
-        var (usuario, negado) = await Permissoes.Exigir(user, db, Permissoes.Clientes);
+        var (usuario, negado) = await Permissoes.Exigir(user, db, Permissoes.ClientesEditar);
         if (usuario is null) return negado!;
-        if (ate < de || ate.DayNumber - de.DayNumber > 370)
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["ate"] = ["Período de até 1 ano"] });
-
-        var clientes = await db.Clientes
-            .Where(c => c.EmpresaId == usuario.EmpresaId && c.EnvioEm != null)
-            .Select(c => new { c.Id, c.Nome, EnvioEm = c.EnvioEm!.Value, c.TipoIntervalo, c.IntervaloQuantidade, c.IntervaloUnidade })
-            .ToListAsync();
-        var lista = new List<EnvioProgramadoDto>();
-        foreach (var c in clientes)
-        {
-            var dias = new HashSet<DateOnly>();
-            DateTime? envio = c.EnvioEm;
-            // Intervalos curtos (minutos, horas) repetem no mesmo dia: o limite de voltas só evita laço sem fim
-            for (var volta = 0; envio is { } e && volta < 5000; volta++)
-            {
-                var dia = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(e, Brasilia));
-                if (dia > ate) break;
-                if (dia >= de && dias.Add(dia)) lista.Add(new EnvioProgramadoDto(c.Id, c.Nome, dia));
-                envio = WhatsApp.EnvioAutomatico.ProximoEnvio(e, c.TipoIntervalo, c.IntervaloQuantidade, c.IntervaloUnidade, e);
-            }
-        }
-        return Results.Ok(lista.OrderBy(l => l.Data).ThenBy(l => l.Cliente).ToList());
+        var apagados = await db.ClienteLembretes
+            .Where(l => l.Id == id && l.Cliente!.EmpresaId == usuario.EmpresaId)
+            .ExecuteDeleteAsync();
+        return apagados == 0 ? Results.NotFound() : Results.NoContent();
     }
 
     private static async Task<IResult> Obter(Guid id, ClaimsPrincipal user, OrionDbContext db)

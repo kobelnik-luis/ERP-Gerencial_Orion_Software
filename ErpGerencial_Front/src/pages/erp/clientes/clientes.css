@@ -716,9 +716,9 @@
   color: var(--folhinha-vermelho);
 }
 
-/* Lembrete do cliente: laranja (como na legenda do calendário) */
+/* Lembrete do cliente: azul (como na legenda do calendário) */
 .calendario-feriados li.lembrete {
-  color: #c96a08;
+  color: #1559b8;
 }
 
 .calendario-feriados li.envio {

@@ -1015,15 +1015,13 @@ export const salvarAgendaItens = (token: string, itens: AgendaItem[]) =>
 export const salvarRascunho = (token: string, texto: string) =>
   requisicao<{ rascunho: string }>('PUT', '/api/agenda/rascunho', { corpo: { texto }, token })
 
-/** Lembrete marcado no calendário de um cliente (tela inicial, aba Lembretes). */
-export type LembreteCliente = { clienteId: string; cliente: string; data: string; texto: string }
+/** Lembrete marcado no calendário de um cliente (tela inicial, Datas e Lembretes). */
+export type LembreteCliente = { id: string; clienteId: string; cliente: string; data: string; texto: string }
 
 /** Lembretes dos clientes de hoje em diante (os 100 mais próximos). */
 export const listarLembretesClientes = (token: string) =>
   requisicao<LembreteCliente[]>('GET', '/api/clientes/lembretes', { token })
-/** Dia em que sai uma mensagem programada para um cliente (verde no calendário). */
-export type EnvioProgramado = { clienteId: string; cliente: string; data: string }
 
-/** Dias das mensagens programadas entre "de" e "ate" ("2026-12-01"), no máximo 1 ano. */
-export const listarEnviosProgramados = (token: string, de: string, ate: string) =>
-  requisicao<EnvioProgramado[]>('GET', `/api/clientes/envios-programados?de=${de}&ate=${ate}`, { token })
+/** Exclui um lembrete de cliente (caixinha "excluir" da tela inicial). */
+export const excluirLembreteCliente = (token: string, id: string) =>
+  requisicao<void>('DELETE', `/api/clientes/lembretes/${id}`, { token })

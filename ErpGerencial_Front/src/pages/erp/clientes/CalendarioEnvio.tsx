@@ -50,9 +50,9 @@ type Props = {
   dia: string
   /** Horário do envio ("08:00"), para o quadro. */
   hora: string
-  /** Envios já agendados (o escolhido e os seguintes): número verde no calendário. */
+  /** Envios já agendados (o escolhido e os seguintes): uma linha no quadro (o dia não muda de cor). */
   agendados: string[]
-  /** Lembretes do cliente: número azul no calendário e uma linha no quadro. */
+  /** Lembretes do cliente: dia em azul no calendário e uma linha no quadro. */
   lembretes: Lembrete[]
   onEscolher: (dia: string) => void
   onLembretes: (lembretes: Lembrete[]) => void
@@ -70,14 +70,14 @@ type Linha =
 /**
  * Calendário do mês no visual de folhinha de parede. Clicar num dia abre uma janela com duas opções: marcar o envio
  * da mensagem automática nesse dia ou adicionar um lembrete (que abre outra janela para digitar).
- * Números: verde = envio automático, azul = lembrete, vermelho = domingo ou feriado.
+ * Cores: azul = lembrete (do cliente ou da pessoa), vermelho = fim de semana ou feriado.
  * Embaixo, o quadro "Lembretes" lista os feriados, os lembretes e os envios do mês.
  */
 export default function CalendarioEnvio({ id, dia, hora, agendados, lembretes, onEscolher, onLembretes, mesesMaximo, erro }: Props) {
   const { sessao } = useErp()
   const agora = new Date()
   const hoje = hojeIso()
-  // Lembretes da própria pessoa (Contas pessoais e Calendário): dias em amarelo
+  // Lembretes da própria pessoa (Contas pessoais e Calendário): dias em azul, como os do cliente
   const [meusDias, setMeusDias] = useState<Set<string>>(new Set())
 
   useEffect(() => {
@@ -153,8 +153,8 @@ export default function CalendarioEnvio({ id, dia, hora, agendados, lembretes, o
 
   return (
     <div id={id} className={erro ? 'calendario com-erro' : 'calendario'} tabIndex={-1} aria-describedby={erro ? `${id}-erro` : undefined}>
-      {/* Folhinha: faixa azul com o mês; domingos, sábados e feriados em vermelho; o dia clicado em azul.
-          Envio automático: número verde; lembrete: número azul. Dias que já passaram ficam apagados. */}
+      {/* Folhinha: faixa azul com o mês; fins de semana e feriados em vermelho; o dia clicado com contorno azul.
+          Lembretes (do cliente ou da pessoa): azul. Dias que já passaram ficam apagados. */}
       <Folhinha
         ano={visto.ano}
         mes={visto.mes}
@@ -164,9 +164,7 @@ export default function CalendarioEnvio({ id, dia, hora, agendados, lembretes, o
         selecionado={dia || undefined}
         legenda
         marcas={(d) =>
-          [envios.has(d) && 'verde', comLembrete.has(d) && 'laranja', meusDias.has(d) && 'amarelo'].filter(
-            (m): m is Marca => !!m,
-          )
+          comLembrete.has(d) || meusDias.has(d) ? (['azul'] as Marca[]) : []
         }
         rotuloDia={(d) =>
           [envios.has(d) && 'mensagem programada', comLembrete.has(d) && 'lembrete do cliente', meusDias.has(d) && 'seu lembrete']

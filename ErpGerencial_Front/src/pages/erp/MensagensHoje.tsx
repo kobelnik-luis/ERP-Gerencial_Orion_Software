@@ -25,14 +25,60 @@ const hora = (iso: string) => {
     : data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 }
 
+/** Identifica o card de uma mensagem (o mesmo cliente e horário continuam escondidos se a situação mudar). */
+const chaveDo = (m: MensagemHoje) => `${m.clienteId}|${m.horario}`
+
+/** Cards tirados da tela inicial: guardados neste navegador, por pessoa e por dia (amanhã a lista recomeça). */
+const chaveOcultos = (usuarioId: string) => {
+  const d = new Date()
+  return `orion:mensagens-ocultas:${usuarioId}:${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+}
+
+function lerOcultos(usuarioId: string): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(chaveOcultos(usuarioId)) ?? '[]') as string[])
+  } catch {
+    return new Set()
+  }
+}
+
+function salvarOcultos(usuarioId: string, ocultos: Set<string>) {
+  try {
+    localStorage.setItem(chaveOcultos(usuarioId), JSON.stringify([...ocultos]))
+  } catch {
+    // Sem como guardar (navegação anônima): some só até recarregar a página
+  }
+}
+
 /**
  * Mini tela da tela inicial: as mensagens automáticas de hoje (programadas para hoje, enviadas hoje e as atrasadas
  * ainda na fila), uma linha por cliente, em ordem de horário (amanhã a lista recomeça). Clicar no nome abre o cliente.
+ * A caixinha no canto direito de cada card, com "Excluir da tela", tira o card só desta tela: a mensagem automática
+ * do cliente continua saindo normalmente e o histórico dele não muda.
  */
 export default function MensagensHoje() {
   const { sessao } = useErp()
-  const [lista, setLista] = useState<MensagemHoje[] | null>(null)
+  const usuarioId = sessao.usuario.id
+  const [todas, setLista] = useState<MensagemHoje[] | null>(null)
   const [falhou, setFalhou] = useState(false)
+  const [ocultos, setOcultos] = useState(() => lerOcultos(usuarioId))
+  const [marcados, setMarcados] = useState<Set<string>>(new Set())
+  const lista = todas && todas.filter((m) => !ocultos.has(chaveDo(m)))
+
+  const marcar = (chave: string, sim: boolean) =>
+    setMarcados((atual) => {
+      const novo = new Set(atual)
+      if (sim) novo.add(chave)
+      else novo.delete(chave)
+      return novo
+    })
+
+  const excluirDaTela = () => {
+    const novos = new Set([...ocultos, ...marcados])
+    salvarOcultos(usuarioId, novos)
+    setOcultos(novos)
+    setMarcados(new Set())
+  }
 
   useEffect(() => {
     let ativo = true
@@ -75,9 +121,20 @@ export default function MensagensHoje() {
             {atrasadas.length > 0 && <span className="atrasada">{atrasadas.length} atrasadas</span>}
           </p>
         )}
-        <span className="quadro-topo-icone" aria-hidden="true">
-          <IconeAviaoPapel tamanho={26} />
-        </span>
+        {marcados.size > 0 ? (
+          <button
+            type="button"
+            className="quadro-topo-botao"
+            onClick={excluirDaTela}
+            title="Tira os cards marcados só da tela inicial (as mensagens continuam saindo)"
+          >
+            Excluir da tela ({marcados.size})
+          </button>
+        ) : (
+          <span className="quadro-topo-icone" aria-hidden="true">
+            <IconeAviaoPapel tamanho={26} />
+          </span>
+        )}
       </header>
 
       <div className="quadro-corpo">
@@ -107,8 +164,9 @@ export default function MensagensHoje() {
         <ul className="mensagens-hoje-lista">
           {lista.map((m, i) => {
             const s = SITUACAO[m.situacao]
+            const chave = chaveDo(m)
             return (
-              <li key={`${m.clienteId}-${m.horario}-${i}`} title={m.erro ?? undefined}>
+              <li key={`${chave}-${i}`} title={m.erro ?? undefined} className={marcados.has(chave) ? 'marcado' : undefined}>
                 {/* Abre a conversa com o cliente no WhatsApp (Web ou aplicativo) para mandar a mensagem por conta própria */}
                 <a
                   className="mensagens-hoje-whatsapp"
@@ -134,6 +192,15 @@ export default function MensagensHoje() {
                   )}
                   <span className={`mensagens-hoje-situacao ${s.classe}`}>{s.rotulo}</span>
                 </span>
+                {/* Canto direito: marcar para tirar da tela inicial (não para a mensagem automática do cliente) */}
+                <input
+                  type="checkbox"
+                  className="quadro-marcar"
+                  checked={marcados.has(chave)}
+                  onChange={(e) => marcar(chave, e.target.checked)}
+                  aria-label={`Marcar ${m.nome} para tirar da tela inicial`}
+                  title="Marcar para tirar da tela inicial (a mensagem continua saindo)"
+                />
               </li>
             )
           })}
